@@ -2,7 +2,7 @@
 
 import { Suspense, useState, useEffect } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import {
   LayoutDashboard,
   ArrowLeftRight,
@@ -10,6 +10,7 @@ import {
   UserCheck,
   Bell,
   LogOut,
+  Loader2,
   Menu,
   X,
   ShieldCheck,
@@ -17,6 +18,7 @@ import {
 } from "lucide-react";
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import { Button } from "@/components/ui/button";
+import { logoutAndRedirect } from "@/lib/auth/client";
 import { cn, formatDateTime } from "@/lib/utils";
 
 interface NavLink {
@@ -204,13 +206,12 @@ export function DashboardShell({
   isAdmin?: boolean;
   children: React.ReactNode;
 }) {
-  const router = useRouter();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
 
   async function handleLogout() {
-    await fetch("/api/auth/session", { method: "POST" });
-    router.push("/login");
-    router.refresh();
+    setLoggingOut(true);
+    await logoutAndRedirect("/login");
   }
 
   return (
@@ -245,10 +246,11 @@ export function DashboardShell({
             variant="outline"
             size="sm"
             className="w-full justify-start text-[#718096]"
+            disabled={loggingOut}
             onClick={handleLogout}
           >
-            <LogOut className="h-4 w-4" />
-            Sign Out
+            {loggingOut ? <Loader2 className="h-4 w-4 animate-spin" /> : <LogOut className="h-4 w-4" />}
+            {loggingOut ? "Signing out..." : "Sign Out"}
           </Button>
         </div>
       </aside>
@@ -277,9 +279,9 @@ export function DashboardShell({
                 <CustomerNavLinks onNavigate={() => setSidebarOpen(false)} />
               </Suspense>
             </nav>
-            <Button variant="outline" className="mt-4 w-full" onClick={handleLogout}>
-              <LogOut className="h-4 w-4" />
-              Sign Out
+            <Button variant="outline" className="mt-4 w-full" disabled={loggingOut} onClick={handleLogout}>
+              {loggingOut ? <Loader2 className="h-4 w-4 animate-spin" /> : <LogOut className="h-4 w-4" />}
+              {loggingOut ? "Signing out..." : "Sign Out"}
             </Button>
           </aside>
         </div>

@@ -4,6 +4,15 @@ import { requireAuth } from "@/lib/auth/session";
 import { REQUEST_STATUS_LABELS } from "@/lib/auth/permissions";
 import { handleApiError, jsonError, requireDatabaseOrThrow } from "@/lib/api/http";
 
+function escapeHtml(raw: string): string {
+  return raw
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 export async function GET(
   request: Request,
   { params }: { params: Promise<{ id: string }> }
@@ -42,7 +51,7 @@ export async function GET(
 <html lang="en">
 <head>
 <meta charset="utf-8"/>
-<title>Exchora Receipt - ${record.referenceCode}</title>
+<title>Exchora Receipt - ${escapeHtml(record.referenceCode)}</title>
 <style>
   body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #F7F9FA; color: #172B3A; padding: 32px; margin: 0; }
   .sheet { max-width: 720px; margin: 0 auto; background: #FFFFFF; border: 1px solid #E5EBEF; border-radius: 16px; padding: 36px; }
@@ -65,25 +74,25 @@ export async function GET(
         <img src="/brand/symbol.svg" alt="Exchora" width="32" height="32"/>
         <span>Exchora</span>
       </div>
-      <span class="badge">${REQUEST_STATUS_LABELS[record.status]}</span>
+      <span class="badge">${escapeHtml(REQUEST_STATUS_LABELS[record.status])}</span>
     </div>
-    <h1>Transaction Receipt — ${record.referenceCode}</h1>
+    <h1>Transaction Receipt — ${escapeHtml(record.referenceCode)}</h1>
     <table>
-      <tr><td>Customer</td><td>${record.user.name} (${record.user.email})</td></tr>
-      <tr><td>Request Date</td><td>${record.createdAt.toISOString()}</td></tr>
-      <tr><td>Rate Locked At</td><td>${record.rateLockedAt.toISOString()}</td></tr>
+      <tr><td>Customer</td><td>${escapeHtml(record.user.name)} (${escapeHtml(record.user.email)})</td></tr>
+      <tr><td>Request Date</td><td>${escapeHtml(record.createdAt.toISOString())}</td></tr>
+      <tr><td>Rate Locked At</td><td>${escapeHtml(record.rateLockedAt.toISOString())}</td></tr>
       <tr><td>USD Amount Submitted</td><td>$${record.usdAmount.toFixed(2)} USD</td></tr>
       <tr><td>Locked Exchange Rate</td><td>1 USD = ₹${record.exchangeRate.toFixed(4)} INR</td></tr>
       <tr><td>Gross INR</td><td>₹${record.grossInr.toFixed(2)}</td></tr>
-      <tr><td>Service Charge (${record.feeType})</td><td>- ₹${record.serviceFee.toFixed(2)}</td></tr>
+      <tr><td>Service Charge (${escapeHtml(record.feeType)})</td><td>- ₹${record.serviceFee.toFixed(2)}</td></tr>
       <tr class="total"><td>Net INR Receivable / Payout</td><td>₹${record.netInr.toFixed(2)}</td></tr>
     </table>
     <table>
-      <tr><td>Payment Status</td><td>${record.paymentStatus}</td></tr>
-      <tr><td>Payment Reference</td><td>${payment?.paymentReference || "Pending verification"}</td></tr>
-      <tr><td>Payout Status</td><td>${record.payoutStatus}</td></tr>
-      <tr><td>Payout Reference / Receipt</td><td>${payout?.payoutReference || payout?.receiptNumber || "Pending"}</td></tr>
-      <tr><td>Beneficiary</td><td>${beneficiary.accountHolderName || "—"} ${beneficiary.bankName ? `(${beneficiary.bankName} ${beneficiary.accountNumberMasked || ""})` : ""}</td></tr>
+      <tr><td>Payment Status</td><td>${escapeHtml(record.paymentStatus)}</td></tr>
+      <tr><td>Payment Reference</td><td>${escapeHtml(payment?.paymentReference || "Pending verification")}</td></tr>
+      <tr><td>Payout Status</td><td>${escapeHtml(record.payoutStatus)}</td></tr>
+      <tr><td>Payout Reference / Receipt</td><td>${escapeHtml(payout?.payoutReference || payout?.receiptNumber || "Pending")}</td></tr>
+      <tr><td>Beneficiary</td><td>${escapeHtml(beneficiary.accountHolderName || "—")} ${beneficiary.bankName ? `(${escapeHtml(beneficiary.bankName)} ${escapeHtml(beneficiary.accountNumberMasked || "")})` : ""}</td></tr>
     </table>
     <div class="no-print" style="margin-top: 20px;">
       <button onclick="window.print()" style="background:#123B50;color:#fff;border:none;border-radius:8px;padding:10px 18px;font-weight:600;cursor:pointer;">Print / Save as PDF</button>

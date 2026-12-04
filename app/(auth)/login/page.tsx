@@ -2,24 +2,25 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ShieldCheck, Lock } from "lucide-react";
+import { ShieldCheck, Lock, Loader2 } from "lucide-react";
 import { loginSchema } from "@/lib/validations/schemas";
 import { BrandLogo } from "@/components/brand/BrandLogo";
+import { navigateAfterAuth } from "@/lib/auth/client";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
 import type { z } from "zod";
 
 type LoginFormValues = z.input<typeof loginSchema>;
 
 export default function LoginPage() {
-  const router = useRouter();
   const [serverError, setServerError] = useState<string | null>(null);
   const [needsTotp, setNeedsTotp] = useState(false);
+  const [redirecting, setRedirecting] = useState(false);
 
   const {
     register,
@@ -36,6 +37,7 @@ export default function LoginPage() {
       const res = await fetch("/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
         body: JSON.stringify(values),
       });
       const json = await res.json();
@@ -49,14 +51,20 @@ export default function LoginPage() {
         return;
       }
 
+      setRedirecting(true);
       const params = new URLSearchParams(window.location.search);
-      const redirect = params.get("redirect");
-      router.push(redirect || json.data.redirectTo || "/dashboard");
-      router.refresh();
+      const redirectParam = params.get("redirect");
+      const safeRedirect =
+        redirectParam && redirectParam.startsWith("/") && !redirectParam.startsWith("//")
+          ? redirectParam
+          : null;
+      navigateAfterAuth(safeRedirect || json.data.redirectTo || "/dashboard");
     } catch {
       setServerError("Network error while signing in.");
     }
   }
+
+  const busy = isSubmitting || redirecting;
 
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-[#F7F9FA] px-4 py-12">
@@ -74,12 +82,13 @@ export default function LoginPage() {
         <CardContent>
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
             <div className="space-y-1.5">
-              <Label htmlFor="login-email">Email Address</Label>
+              <Label htmlFor="login-email">Email Address or User ID</Label>
               <Input
                 id="login-email"
-                type="email"
-                autoComplete="email"
+                type="text"
+                autoComplete="username"
                 placeholder="you@example.com"
+                disabled={busy}
                 {...register("email")}
               />
               {errors.email && (
@@ -97,11 +106,11 @@ export default function LoginPage() {
                   Forgot password?
                 </Link>
               </div>
-              <Input
+              <PasswordInput
                 id="login-password"
-                type="password"
                 autoComplete="current-password"
                 placeholder="••••••••"
+                disabled={busy}
                 {...register("password")}
               />
               {errors.password && (
@@ -115,6 +124,7 @@ export default function LoginPage() {
                 <Input
                   id="login-totp"
                   placeholder="123456"
+                  disabled={busy}
                   {...register("totpCode")}
                 />
               </div>
@@ -124,6 +134,7 @@ export default function LoginPage() {
               <input
                 type="checkbox"
                 className="h-4 w-4 rounded border-[#E5EBEF] accent-[#18A999]"
+                disabled={busy}
                 {...register("rememberMe")}
               />
               <span>Remember my session for 30 days</span>
@@ -135,9 +146,17 @@ export default function LoginPage() {
               </div>
             )}
 
-            <Button type="submit" className="w-full" size="lg" disabled={isSubmitting}>
-              <Lock className="h-4 w-4" />
-              {isSubmitting ? "Signing in..." : "Sign In"}
+            <Button type="submit" className="w-full" size="lg" disabled={busy}>
+              {busy ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <Lock className="h-4 w-4" />
+              )}
+              {redirecting
+                ? "Opening workspace..."
+                : isSubmitting
+                  ? "Signing in..."
+                  : "Sign In"}
             </Button>
           </form>
 
@@ -158,4 +177,3 @@ export default function LoginPage() {
     </div>
   );
 }
-

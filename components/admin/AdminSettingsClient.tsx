@@ -203,6 +203,32 @@ export function AdminSettingsClient({
     router.refresh();
   }
 
+  async function disable2FA(e: React.FormEvent) {
+    e.preventDefault();
+    setErr(null);
+    const res = await fetch("/api/auth/2fa", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "disable", code: totpCode }),
+    });
+    const json = await res.json();
+    if (!res.ok || !json.ok) setErr(json.error || "Invalid 2FA code.");
+    else {
+      setTotpCode("");
+      setMsg("Admin 2FA disabled.");
+      router.refresh();
+    }
+  }
+
+  async function updateTicketStatus(ticketId: string, status: "IN_PROGRESS" | "RESOLVED") {
+    await fetch("/api/admin/settings", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "reply_ticket", ticketId, status }),
+    });
+    router.refresh();
+  }
+
   return (
     <div className="space-y-8">
       <div>
@@ -446,6 +472,17 @@ export function AdminSettingsClient({
                 Enroll Admin 2FA
               </Button>
             )}
+            {twoFactorEnabled && (
+              <form onSubmit={disable2FA} className="flex gap-2">
+                <Input
+                  required
+                  placeholder="Enter 6-digit code to disable 2FA"
+                  value={totpCode}
+                  onChange={(e) => setTotpCode(e.target.value)}
+                />
+                <Button type="submit" size="sm" variant="outline">Disable 2FA</Button>
+              </form>
+            )}
             {qrUrl && (
               <form onSubmit={enable2FA} className="space-y-3 rounded-xl border border-[#E5EBEF] bg-[#F7F9FA] p-4">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -533,6 +570,28 @@ export function AdminSettingsClient({
                   <p className="mt-1 text-[#718096]">
                     {t.name} ({t.email}): {t.message}
                   </p>
+                  {t.status !== "RESOLVED" && (
+                    <div className="mt-2 flex gap-2">
+                      {t.status === "OPEN" && (
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          onClick={() => updateTicketStatus(t.id, "IN_PROGRESS")}
+                        >
+                          Mark In Progress
+                        </Button>
+                      )}
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="accent"
+                        onClick={() => updateTicketStatus(t.id, "RESOLVED")}
+                      >
+                        Resolve
+                      </Button>
+                    </div>
+                  )}
                 </div>
               ))}
             </div>

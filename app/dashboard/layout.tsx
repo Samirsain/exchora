@@ -1,5 +1,7 @@
 import { Suspense } from "react";
+import Link from "next/link";
 import { redirect } from "next/navigation";
+import { ShieldCheck } from "lucide-react";
 import { getCurrentSession } from "@/lib/auth/session";
 import { DashboardShell } from "@/components/dashboard/DashboardShell";
 import { Badge } from "@/components/ui/badge";
@@ -10,12 +12,23 @@ async function DashboardUserBadge() {
     redirect("/login");
   }
   return (
-    <div className="mb-3 rounded-xl border border-[#E5EBEF] bg-[#F7F9FA] p-3">
-      <p className="truncate text-xs font-bold text-[#123B50]">{user.name}</p>
-      <p className="truncate text-[11px] text-[#718096]">{user.email}</p>
-      <Badge variant="teal" className="mt-2 text-[10px]">
-        {user.verificationStatus.replace(/_/g, " ")}
-      </Badge>
+    <div className="space-y-2.5 mb-3">
+      {user.role === "ADMIN" && (
+        <Link
+          href="/admin"
+          className="flex items-center gap-2 rounded-xl border border-[#18A999]/30 bg-[#18A999]/8 px-3 py-2 text-xs font-semibold text-[#0F766E] hover:bg-[#18A999]/15"
+        >
+          <ShieldCheck className="h-3.5 w-3.5" />
+          <span>Admin Console</span>
+        </Link>
+      )}
+      <div className="rounded-xl border border-[#E5EBEF] bg-[#F7F9FA] p-3">
+        <p className="truncate text-xs font-bold text-[#123B50]">{user.name}</p>
+        <p className="truncate text-[11px] text-[#718096]">{user.email}</p>
+        <Badge variant="teal" className="mt-2 text-[10px]">
+          {user.verificationStatus.replace(/_/g, " ")}
+        </Badge>
+      </div>
     </div>
   );
 }

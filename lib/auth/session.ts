@@ -70,10 +70,12 @@ export async function createUserSession(params: {
   );
 
   const hdrs = await headers();
+  const forwardedProto = hdrs.get("x-forwarded-proto");
+  const origin = hdrs.get("origin");
   const isHttps =
-    hdrs.get("x-forwarded-proto") === "https" ||
-    hdrs.get("origin")?.startsWith("https://") ||
-    process.env.NEXT_PUBLIC_APP_URL?.startsWith("https://") === true;
+    forwardedProto === "https" ||
+    origin?.startsWith("https://") ||
+    (!origin && !forwardedProto && process.env.NEXT_PUBLIC_APP_URL?.startsWith("https://") === true);
 
   const cookieStore = await cookies();
   cookieStore.set(SESSION_COOKIE_NAME, jwt, {
@@ -146,6 +148,12 @@ export async function requireAdmin(): Promise<AuthenticatedUser> {
 }
 
 export async function clearCurrentSessionCookie() {
+  const hdrs = await headers();
+  const isHttps =
+    hdrs.get("x-forwarded-proto") === "https" ||
+    hdrs.get("origin")?.startsWith("https://") ||
+    false;
+
   const cookieStore = await cookies();
   const rawCookie = cookieStore.get(SESSION_COOKIE_NAME)?.value;
   if (rawCookie && isDatabaseConfigured()) {
@@ -159,5 +167,11 @@ export async function clearCurrentSessionCookie() {
         .catch(() => null);
     }
   }
-  cookieStore.delete(SESSION_COOKIE_NAME);
+  cookieStore.set(SESSION_COOKIE_NAME, "", {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: isHttps,
+    path: "/",
+    maxAge: 0,
+  });
 }

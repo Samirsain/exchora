@@ -2,23 +2,24 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { ShieldCheck } from "lucide-react";
+import { ShieldCheck, Loader2 } from "lucide-react";
 import { BrandLogo } from "@/components/brand/BrandLogo";
+import { navigateAfterAuth } from "@/lib/auth/client";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 
 export default function AdminLoginPage() {
-  const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [totpCode, setTotpCode] = useState("");
   const [needsTotp, setNeedsTotp] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [redirecting, setRedirecting] = useState(false);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -28,7 +29,13 @@ export default function AdminLoginPage() {
       const res = await fetch("/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password, totpCode: totpCode || undefined }),
+        credentials: "same-origin",
+        body: JSON.stringify({
+          email,
+          password,
+          totpCode: totpCode || undefined,
+          portal: "ADMIN",
+        }),
       });
       const json = await res.json();
       if (!res.ok || !json.ok) {
@@ -46,14 +53,16 @@ export default function AdminLoginPage() {
         return;
       }
 
-      router.push("/admin");
-      router.refresh();
+      setRedirecting(true);
+      navigateAfterAuth("/admin");
     } catch {
       setError("Network error while signing in.");
     } finally {
       setLoading(false);
     }
   }
+
+  const busy = loading || redirecting;
 
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-[#123B50] px-4 py-12">
@@ -83,6 +92,7 @@ export default function AdminLoginPage() {
                 type="text"
                 autoComplete="username"
                 required
+                disabled={busy}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="adminexchora"
@@ -90,10 +100,11 @@ export default function AdminLoginPage() {
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="admin-password">Password</Label>
-              <Input
+              <PasswordInput
                 id="admin-password"
-                type="password"
+                autoComplete="current-password"
                 required
+                disabled={busy}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
@@ -105,6 +116,7 @@ export default function AdminLoginPage() {
                 <Input
                   id="admin-totp"
                   required
+                  disabled={busy}
                   value={totpCode}
                   onChange={(e) => setTotpCode(e.target.value)}
                   placeholder="6-digit code or backup code"
@@ -118,8 +130,13 @@ export default function AdminLoginPage() {
               </div>
             )}
 
-            <Button type="submit" className="w-full" size="lg" disabled={loading}>
-              {loading ? "Authenticating..." : "Sign In to Admin Console"}
+            <Button type="submit" className="w-full" size="lg" disabled={busy}>
+              {busy && <Loader2 className="h-4 w-4 animate-spin" />}
+              {redirecting
+                ? "Opening Admin Console..."
+                : loading
+                  ? "Authenticating..."
+                  : "Sign In to Admin Console"}
             </Button>
           </form>
 
@@ -133,4 +150,3 @@ export default function AdminLoginPage() {
     </div>
   );
 }
-

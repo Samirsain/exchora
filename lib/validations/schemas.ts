@@ -16,7 +16,15 @@ export const registerSchema = z
     phone: z
       .string()
       .trim()
-      .regex(/^\+?[1-9]\d{7,14}$/, "Enter a valid mobile number (e.g. +919876543210)."),
+      .transform((v) => v.replace(/[\s\-().]/g, "").replace(/^00/, "+"))
+      .pipe(
+        z
+          .string()
+          .regex(
+            /^\+?[0-9]{8,15}$/,
+            "Enter a valid mobile number (8–15 digits, e.g. +919876543210)."
+          )
+      ),
     password: passwordSchema,
     confirmPassword: z.string(),
     termsAccepted: z.literal(true, {

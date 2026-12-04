@@ -6,6 +6,7 @@ import { BrandLogo } from "@/components/brand/BrandLogo";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
 
 export default function ForgotPasswordPage() {
@@ -123,9 +124,8 @@ export default function ForgotPasswordPage() {
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="fp-pass">New Password</Label>
-                <Input
+                <PasswordInput
                   id="fp-pass"
-                  type="password"
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
@@ -133,9 +133,8 @@ export default function ForgotPasswordPage() {
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="fp-confirm">Confirm New Password</Label>
-                <Input
+                <PasswordInput
                   id="fp-confirm"
-                  type="password"
                   required
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}

@@ -76,12 +76,17 @@ export function CreateExchangeForm({
       };
 
       if (selectedBeneficiaryId === "new") {
+        if (!holderName.trim() || !bankName.trim() || !accountNumber.trim() || !ifscCode.trim()) {
+          setError("Please complete all required INR beneficiary bank fields.");
+          setSubmitting(false);
+          return;
+        }
         payload.newBeneficiary = {
-          accountHolderName: holderName,
-          bankName,
-          accountNumber,
-          ifscCode,
-          upiId,
+          accountHolderName: holderName.trim(),
+          bankName: bankName.trim(),
+          accountNumber: accountNumber.trim(),
+          ifscCode: ifscCode.trim().toUpperCase(),
+          upiId: upiId.trim(),
           isDefault: beneficiaries.length === 0,
         };
       } else {

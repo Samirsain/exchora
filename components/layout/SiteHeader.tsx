@@ -3,9 +3,18 @@
 import { Suspense, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, X, ArrowRight, LayoutDashboard, ShieldCheck } from "lucide-react";
+import {
+  Menu,
+  X,
+  ArrowRight,
+  LayoutDashboard,
+  ShieldCheck,
+  LogOut,
+  Loader2,
+} from "lucide-react";
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import { Button } from "@/components/ui/button";
+import { logoutAndRedirect } from "@/lib/auth/client";
 import { cn } from "@/lib/utils";
 
 const NAV_ITEMS = [
@@ -48,6 +57,12 @@ export function SiteHeader({
   userRole?: "CUSTOMER" | "ADMIN" | null;
 }) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
+
+  async function handleLogout() {
+    setLoggingOut(true);
+    await logoutAndRedirect("/");
+  }
 
   return (
     <header className="sticky top-0 z-40 w-full border-b border-[#E5EBEF] bg-white/95 backdrop-blur-md">
@@ -62,21 +77,53 @@ export function SiteHeader({
           </Suspense>
         </nav>
 
-        <div className="hidden items-center gap-3 md:flex">
+        <div className="hidden items-center gap-2.5 md:flex">
           {userRole === "ADMIN" ? (
-            <Button asChild size="sm">
-              <Link href="/admin">
-                <ShieldCheck className="h-4 w-4" />
-                Admin Console
-              </Link>
-            </Button>
+            <>
+              <Button asChild size="sm">
+                <Link href="/admin">
+                  <ShieldCheck className="h-4 w-4" />
+                  Admin Console
+                </Link>
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                disabled={loggingOut}
+                onClick={handleLogout}
+              >
+                {loggingOut ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <LogOut className="h-4 w-4" />
+                )}
+                {loggingOut ? "Signing out..." : "Sign Out"}
+              </Button>
+            </>
           ) : userRole === "CUSTOMER" ? (
-            <Button asChild size="sm">
-              <Link href="/dashboard">
-                <LayoutDashboard className="h-4 w-4" />
-                Dashboard
-              </Link>
-            </Button>
+            <>
+              <Button asChild size="sm">
+                <Link href="/dashboard">
+                  <LayoutDashboard className="h-4 w-4" />
+                  Dashboard
+                </Link>
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                disabled={loggingOut}
+                onClick={handleLogout}
+              >
+                {loggingOut ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <LogOut className="h-4 w-4" />
+                )}
+                {loggingOut ? "Signing out..." : "Sign Out"}
+              </Button>
+            </>
           ) : (
             <>
               <Button asChild variant="ghost" size="sm">
@@ -117,11 +164,22 @@ export function SiteHeader({
             ))}
             <div className="mt-2 flex flex-col gap-2 border-t border-[#E5EBEF] pt-3">
               {userRole ? (
-                <Button asChild className="w-full">
-                  <Link href={userRole === "ADMIN" ? "/admin" : "/dashboard"}>
-                    Go to Dashboard
-                  </Link>
-                </Button>
+                <>
+                  <Button asChild className="w-full">
+                    <Link href={userRole === "ADMIN" ? "/admin" : "/dashboard"}>
+                      Go to Dashboard
+                    </Link>
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="w-full"
+                    disabled={loggingOut}
+                    onClick={handleLogout}
+                  >
+                    {loggingOut ? "Signing out..." : "Sign Out"}
+                  </Button>
+                </>
               ) : (
                 <>
                   <Button asChild variant="outline" className="w-full">

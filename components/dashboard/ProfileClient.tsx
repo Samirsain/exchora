@@ -220,8 +220,28 @@ export function ProfileClient({
   }
 
   async function removeBeneficiary(id: string) {
-    await fetch(`/api/beneficiaries?id=${encodeURIComponent(id)}`, { method: "DELETE" });
-    router.refresh();
+    setErrMsg(null);
+    const res = await fetch(`/api/beneficiaries?id=${encodeURIComponent(id)}`, { method: "DELETE" });
+    const json = await res.json();
+    if (!res.ok || !json.ok) setErrMsg(json.error || "Could not remove beneficiary.");
+    else router.refresh();
+  }
+
+  async function disableTotp(e: React.FormEvent) {
+    e.preventDefault();
+    setErrMsg(null);
+    const res = await fetch("/api/auth/2fa", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "disable", code: totpCode }),
+    });
+    const json = await res.json();
+    if (!res.ok || !json.ok) setErrMsg(json.error || "Invalid 2FA code.");
+    else {
+      setTotpCode("");
+      setStatusMsg("Two-factor authentication disabled.");
+      router.refresh();
+    }
   }
 
   async function setupTotp() {
@@ -525,6 +545,19 @@ export function ProfileClient({
                 <Button type="button" size="sm" variant="outline" onClick={setupTotp}>
                   Configure TOTP Authenticator
                 </Button>
+              )}
+              {user.twoFactorEnabled && (
+                <form onSubmit={disableTotp} className="flex gap-2">
+                  <Input
+                    required
+                    placeholder="Enter 6-digit code to disable 2FA"
+                    value={totpCode}
+                    onChange={(e) => setTotpCode(e.target.value)}
+                  />
+                  <Button type="submit" size="sm" variant="outline">
+                    Disable 2FA
+                  </Button>
+                </form>
               )}
               {qrUrl && (
                 <form onSubmit={enableTotp} className="space-y-3 rounded-xl border border-[#E5EBEF] bg-[#F7F9FA] p-4">

@@ -11,6 +11,15 @@ interface SendNotificationParams {
   relatedRequestId?: string;
 }
 
+function escapeEmailHtml(raw: string): string {
+  return raw
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 async function sendSmtpEmail(to: string, subject: string, bodyText: string): Promise<boolean> {
   const host = process.env.SMTP_HOST?.trim();
   const user = process.env.SMTP_USER?.trim();
@@ -40,8 +49,8 @@ async function sendSmtpEmail(to: string, subject: string, bodyText: string): Pro
               <strong style="font-size:20px; color:#123B50;">Exchora</strong>
               <span style="color:#18A999; font-size:12px; font-weight:700;">USD → INR</span>
             </div>
-            <h2 style="margin:0 0 12px; font-size:18px; color:#123B50;">${subject}</h2>
-            <p style="margin:0 0 20px; font-size:14px; line-height:1.6; color:#172B3A;">${bodyText}</p>
+            <h2 style="margin:0 0 12px; font-size:18px; color:#123B50;">${escapeEmailHtml(subject)}</h2>
+            <p style="margin:0 0 20px; font-size:14px; line-height:1.6; color:#172B3A;">${escapeEmailHtml(bodyText)}</p>
             <hr style="border:none; border-top:1px solid #E5EBEF; margin:24px 0;"/>
             <p style="margin:0; font-size:12px; color:#718096;">
               Your Dollars. Your Rupees. Simplified. — Track updates in your Exchora dashboard.

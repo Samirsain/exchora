@@ -50,6 +50,14 @@ export async function POST(request: Request) {
       );
     }
 
+    if (body.portal === "ADMIN" && user.role !== "ADMIN") {
+      return jsonError(
+        "This account does not have administrator privileges.",
+        403,
+        "ADMIN_REQUIRED"
+      );
+    }
+
     if (user.twoFactorEnabled && user.twoFactorSecret) {
       if (!input.totpCode) {
         return jsonError(

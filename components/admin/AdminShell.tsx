@@ -2,7 +2,7 @@
 
 import { Suspense, useState } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import {
   BarChart3,
   Coins,
@@ -12,6 +12,7 @@ import {
   Landmark,
   Settings,
   LogOut,
+  Loader2,
   Menu,
   X,
   ExternalLink,
@@ -19,6 +20,7 @@ import {
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { logoutAndRedirect } from "@/lib/auth/client";
 import { cn } from "@/lib/utils";
 
 const ADMIN_NAV = [
@@ -69,13 +71,12 @@ export function AdminShell({
   adminBadge?: React.ReactNode;
   children: React.ReactNode;
 }) {
-  const router = useRouter();
   const [open, setOpen] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
 
   async function handleLogout() {
-    await fetch("/api/auth/session", { method: "POST" });
-    router.push("/admin/login");
-    router.refresh();
+    setLoggingOut(true);
+    await logoutAndRedirect("/admin/login");
   }
 
   return (
@@ -103,10 +104,11 @@ export function AdminShell({
             variant="outline"
             size="sm"
             className="w-full justify-start border-white/20 bg-transparent text-white hover:bg-white/10 hover:text-white"
+            disabled={loggingOut}
             onClick={handleLogout}
           >
-            <LogOut className="h-4 w-4" />
-            Sign Out
+            {loggingOut ? <Loader2 className="h-4 w-4 animate-spin" /> : <LogOut className="h-4 w-4" />}
+            {loggingOut ? "Signing out..." : "Sign Out"}
           </Button>
         </div>
       </aside>
@@ -130,9 +132,10 @@ export function AdminShell({
             <Button
               variant="outline"
               className="mt-4 border-white/20 bg-transparent text-white"
+              disabled={loggingOut}
               onClick={handleLogout}
             >
-              Sign Out
+              {loggingOut ? "Signing out..." : "Sign Out"}
             </Button>
           </aside>
         </div>

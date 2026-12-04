@@ -67,12 +67,15 @@ describe("Permissions, Crypto, 2FA, and Validation", () => {
     const good = registerSchema.safeParse({
       name: "Test User",
       email: "user@example.com",
-      phone: "+919876543210",
+      phone: "+91 98765-43210",
       password: "StrongPassword!2026",
       confirmPassword: "StrongPassword!2026",
       termsAccepted: true,
     });
     expect(good.success).toBe(true);
+    if (good.success) {
+      expect(good.data.phone).toBe("+919876543210");
+    }
   });
 
   it("accepts either email or user ID in loginSchema", () => {

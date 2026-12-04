@@ -79,18 +79,19 @@ export async function POST(request: Request) {
       ipAddress: ip,
     });
 
-    await createNotification({
-      userId: user.id,
-      email: user.email,
-      title: "Verify your Exchora email",
-      message: `Welcome to Exchora, ${user.name}! Your account is active. Complete email & KYC verification in your Profile to streamline payouts.`,
-      type: "ACCOUNT",
-    });
-
-    await notifyAllAdmins({
-      title: "New Customer Registered",
-      message: `${user.name} (${user.email}) created a customer account.`,
-    });
+    await Promise.allSettled([
+      createNotification({
+        userId: user.id,
+        email: user.email,
+        title: "Verify your Exchora email",
+        message: `Welcome to Exchora, ${user.name}! Your account is active. Complete email & KYC verification in your Profile to streamline payouts.`,
+        type: "ACCOUNT",
+      }),
+      notifyAllAdmins({
+        title: "New Customer Registered",
+        message: `${user.name} (${user.email}) created a customer account.`,
+      }),
+    ]);
 
     return jsonOk(
       {
