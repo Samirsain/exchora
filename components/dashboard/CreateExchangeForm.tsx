@@ -134,6 +134,7 @@ export function CreateExchangeForm({
                 <Input
                   id="req-usd"
                   type="number"
+                  inputMode="decimal"
                   step="0.01"
                   value={usdAmount}
                   onChange={(e) => setUsdAmount(e.target.value)}
@@ -195,7 +196,7 @@ export function CreateExchangeForm({
                       id="ben-holder"
                       value={holderName}
                       onChange={(e) => setHolderName(e.target.value)}
-                      placeholder="Aarav Mehta"
+                      placeholder="Full Name as per Bank"
                     />
                   </div>
                   <div className="space-y-1">
@@ -211,6 +212,7 @@ export function CreateExchangeForm({
                     <Label htmlFor="ben-ifsc">IFSC Code</Label>
                     <Input
                       id="ben-ifsc"
+                      autoCapitalize="characters"
                       value={ifscCode}
                       onChange={(e) => setIfscCode(e.target.value.toUpperCase())}
                       placeholder="HDFC0001234"
@@ -220,6 +222,7 @@ export function CreateExchangeForm({
                     <Label htmlFor="ben-acct">Account Number</Label>
                     <Input
                       id="ben-acct"
+                      inputMode="numeric"
                       value={accountNumber}
                       onChange={(e) => setAccountNumber(e.target.value)}
                       placeholder="50100492817419"
@@ -261,11 +264,25 @@ export function CreateExchangeForm({
               </div>
             )}
 
-            <div className="flex flex-wrap gap-3 pt-2">
+            {/* Mobile Live Payout Preview Before CTA */}
+            <div className="rounded-xl border border-[#18A999]/30 bg-[#18A999]/6 p-4 lg:hidden">
+              <div className="flex items-center justify-between text-xs text-[#718096]">
+                <span>Net INR Payout ({rateData ? `₹${Number(rateData.rate).toFixed(2)}/USD` : "—"})</span>
+                <span className="tabular-nums">
+                  {quote.valid ? `Fee ${formatInr(quote.serviceFee)}` : ""}
+                </span>
+              </div>
+              <p className="mt-1 text-2xl font-extrabold text-[#123B50] tabular-nums">
+                {quote.valid ? formatInr(quote.netInr) : "₹0.00"}
+              </p>
+            </div>
+
+            <div className="flex flex-col gap-3 pt-2 sm:flex-row sm:flex-wrap">
               <Button
                 type="button"
                 variant="accent"
                 size="lg"
+                className="min-h-12 w-full sm:w-auto"
                 disabled={!quote.valid || submitting}
                 onClick={() => submitRequest(true)}
               >
@@ -276,6 +293,7 @@ export function CreateExchangeForm({
                 type="button"
                 variant="outline"
                 size="lg"
+                className="min-h-11 w-full sm:w-auto"
                 disabled={!quote.valid || submitting}
                 onClick={() => submitRequest(false)}
               >

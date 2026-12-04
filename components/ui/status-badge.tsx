@@ -30,11 +30,11 @@ export function RequestStatusBadge({ status }: { status: RequestStatus }) {
 
 export function GenericStatusBadge({ status }: { status: string }) {
   const variant =
-    status === "VERIFIED" || status === "COMPLETED" || status === "ACTIVE" || status === "KYC_VERIFIED"
+    status === "VERIFIED" || status === "COMPLETED" || status === "ACTIVE" || status === "EMAIL_VERIFIED"
       ? "emerald"
-      : status === "REJECTED" || status === "FAILED" || status === "SUSPENDED" || status === "KYC_REJECTED"
+      : status === "REJECTED" || status === "FAILED" || status === "SUSPENDED"
         ? "red"
-        : status === "PROCESSING" || status === "UNDER_VERIFICATION" || status === "SUBMITTED" || status === "KYC_PENDING"
+        : status === "PROCESSING" || status === "UNDER_VERIFICATION" || status === "SUBMITTED"
           ? "amber"
           : "slate";
   return <Badge variant={variant}>{status.replace(/_/g, " ")}</Badge>;

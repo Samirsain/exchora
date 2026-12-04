@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { ShieldCheck, KeyRound, Landmark, Trash2, CheckCircle2, FileCheck2 } from "lucide-react";
+import { ShieldCheck, KeyRound, Landmark, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -21,14 +21,6 @@ interface ProfileClientProps {
     emailVerifiedAt: string | null;
     twoFactorEnabled: boolean;
   };
-  kycRecords: Array<{
-    id: string;
-    documentType: string;
-    documentNumberLast4: string;
-    status: string;
-    reviewNote: string | null;
-    submittedAt: string;
-  }>;
   beneficiaries: Array<{
     id: string;
     accountHolderName: string;
@@ -50,7 +42,6 @@ interface ProfileClientProps {
 
 export function ProfileClient({
   user,
-  kycRecords,
   beneficiaries,
   sessions,
 }: ProfileClientProps) {
@@ -63,11 +54,6 @@ export function ProfileClient({
   // Email verification
   const [verifyToken, setVerifyToken] = useState("");
   const [verifyHint, setVerifyHint] = useState<string | null>(null);
-
-  // KYC
-  const [docType, setDocType] = useState("PAN Card");
-  const [docLast4, setDocLast4] = useState("");
-  const [kycPath, setKycPath] = useState("");
 
   // Password
   const [currentPassword, setCurrentPassword] = useState("");
@@ -130,41 +116,6 @@ export function ProfileClient({
     if (!res.ok || !json.ok) setErrMsg(json.error || "Invalid verification token.");
     else {
       setStatusMsg("Email verified successfully.");
-      router.refresh();
-    }
-  }
-
-  async function uploadKycFile(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const fd = new FormData();
-    fd.append("file", file);
-    fd.append("folder", "kyc");
-    const res = await fetch("/api/uploads", { method: "POST", body: fd });
-    const json = await res.json();
-    if (res.ok && json.ok) setKycPath(json.data.storagePath);
-    else setErrMsg(json.error || "KYC upload failed.");
-  }
-
-  async function submitKyc(e: React.FormEvent) {
-    e.preventDefault();
-    setErrMsg(null);
-    const res = await fetch("/api/profile", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        action: "submit_kyc",
-        documentType: docType,
-        documentNumberLast4: docLast4,
-        documentStoragePath: kycPath,
-      }),
-    });
-    const json = await res.json();
-    if (!res.ok || !json.ok) setErrMsg(json.error || "KYC submission failed.");
-    else {
-      setStatusMsg("KYC document submitted for compliance review.");
-      setKycPath("");
-      setDocLast4("");
       router.refresh();
     }
   }
@@ -285,10 +236,10 @@ export function ProfileClient({
     <div className="space-y-6">
       <div>
         <h1 className="font-[family-name:var(--font-jakarta)] text-2xl font-bold text-[#123B50]">
-          Profile, KYC Verification &amp; Security
+          Profile, Beneficiaries &amp; Security
         </h1>
         <p className="text-sm text-[#718096]">
-          Manage identity verification, encrypted INR payout accounts, and session security.
+          Manage your profile details, encrypted INR payout accounts, and session security.
         </p>
       </div>
 
@@ -309,9 +260,11 @@ export function ProfileClient({
           <CardHeader>
             <div className="flex items-center justify-between">
               <CardTitle>Personal Details</CardTitle>
-              <GenericStatusBadge status={user.verificationStatus} />
+              <GenericStatusBadge status={user.accountStatus} />
             </div>
-            <CardDescription>Account Status: {user.accountStatus}</CardDescription>
+            <CardDescription>
+              {user.emailVerifiedAt ? "Email Verified" : "Account Active — Ready for Exchanges"}
+            </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <form onSubmit={saveProfile} className="space-y-3">
@@ -345,78 +298,6 @@ export function ProfileClient({
                   />
                   <Button type="submit" size="sm">Verify</Button>
                 </form>
-              </div>
-            )}
-          </CardContent>
-        </Card>
-
-        {/* KYC Submission */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <FileCheck2 className="h-4 w-4 text-[#18A999]" />
-              KYC Verification
-            </CardTitle>
-            <CardDescription>
-              Documents are stored in private, access-controlled storage.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <form onSubmit={submitKyc} className="space-y-3">
-              <div className="grid gap-3 sm:grid-cols-2">
-                <div className="space-y-1">
-                  <Label>Document Type</Label>
-                  <select
-                    value={docType}
-                    onChange={(e) => setDocType(e.target.value)}
-                    className="flex h-10 w-full rounded-lg border border-[#E5EBEF] bg-white px-3 text-sm"
-                  >
-                    <option value="PAN Card">PAN Card</option>
-                    <option value="Passport">Passport</option>
-                    <option value="Aadhaar Masked">Aadhaar (Masked)</option>
-                  </select>
-                </div>
-                <div className="space-y-1">
-                  <Label>Last 4 Characters</Label>
-                  <Input
-                    required
-                    maxLength={4}
-                    value={docLast4}
-                    onChange={(e) => setDocLast4(e.target.value)}
-                    placeholder="1234"
-                  />
-                </div>
-              </div>
-              <div className="space-y-1">
-                <Label>Upload KYC Document (PDF/PNG/JPG)</Label>
-                <Input type="file" accept=".pdf,.png,.jpg,.jpeg,.webp" onChange={uploadKycFile} />
-                {kycPath && (
-                  <p className="flex items-center gap-1 text-xs text-emerald-700">
-                    <CheckCircle2 className="h-3.5 w-3.5" /> Ready to submit
-                  </p>
-                )}
-              </div>
-              <Button type="submit" variant="accent" disabled={!kycPath}>
-                Submit KYC Record
-              </Button>
-            </form>
-
-            {kycRecords.length > 0 && (
-              <div className="space-y-2 border-t border-[#E5EBEF] pt-3">
-                {kycRecords.map((k) => (
-                  <div
-                    key={k.id}
-                    className="flex items-center justify-between rounded-lg border border-[#E5EBEF] bg-[#F7F9FA] p-2.5 text-xs"
-                  >
-                    <div>
-                      <p className="font-semibold text-[#123B50]">
-                        {k.documentType} (••••{k.documentNumberLast4})
-                      </p>
-                      {k.reviewNote && <p className="text-[#718096]">{k.reviewNote}</p>}
-                    </div>
-                    <GenericStatusBadge status={k.status} />
-                  </div>
-                ))}
               </div>
             )}
           </CardContent>
@@ -475,12 +356,14 @@ export function ProfileClient({
               />
               <Input
                 required
+                inputMode="numeric"
                 placeholder="Account Number"
                 value={benAcct}
                 onChange={(e) => setBenAcct(e.target.value)}
               />
               <Input
                 required
+                autoCapitalize="characters"
                 placeholder="IFSC Code (e.g. HDFC0001234)"
                 value={benIfsc}
                 onChange={(e) => setBenIfsc(e.target.value.toUpperCase())}
@@ -496,91 +379,93 @@ export function ProfileClient({
         </Card>
 
         {/* Security & Sessions */}
-        <Card>
+        <Card className="lg:col-span-2">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <ShieldCheck className="h-4 w-4 text-[#18A999]" />
               Account Security &amp; 2FA
             </CardTitle>
           </CardHeader>
-          <CardContent className="space-y-5">
-            <form onSubmit={changePassword} className="space-y-2.5">
-              <Label className="flex items-center gap-1.5">
-                <KeyRound className="h-3.5 w-3.5" /> Change Password
-              </Label>
-              <Input
-                type="password"
-                required
-                placeholder="Current password"
-                value={currentPassword}
-                onChange={(e) => setCurrentPassword(e.target.value)}
-              />
-              <Input
-                type="password"
-                required
-                placeholder="New strong password"
-                value={newPassword}
-                onChange={(e) => setNewPassword(e.target.value)}
-              />
-              <Input
-                type="password"
-                required
-                placeholder="Confirm new password"
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-              />
-              <Button type="submit" size="sm">Update Password</Button>
-            </form>
-
-            <div className="border-t border-[#E5EBEF] pt-4 space-y-3">
-              <div className="flex items-center justify-between">
-                <span className="text-sm font-semibold text-[#123B50]">
-                  Two-Factor Authentication
-                </span>
-                <GenericStatusBadge
-                  status={user.twoFactorEnabled ? "ACTIVE" : "INACTIVE"}
+          <CardContent className="grid gap-8 md:grid-cols-2">
+            <div className="space-y-5">
+              <form onSubmit={changePassword} className="space-y-2.5">
+                <Label className="flex items-center gap-1.5">
+                  <KeyRound className="h-3.5 w-3.5" /> Change Password
+                </Label>
+                <Input
+                  type="password"
+                  required
+                  placeholder="Current password"
+                  value={currentPassword}
+                  onChange={(e) => setCurrentPassword(e.target.value)}
                 />
-              </div>
-              {!user.twoFactorEnabled && !qrUrl && (
-                <Button type="button" size="sm" variant="outline" onClick={setupTotp}>
-                  Configure TOTP Authenticator
-                </Button>
-              )}
-              {user.twoFactorEnabled && (
-                <form onSubmit={disableTotp} className="flex gap-2">
-                  <Input
-                    required
-                    placeholder="Enter 6-digit code to disable 2FA"
-                    value={totpCode}
-                    onChange={(e) => setTotpCode(e.target.value)}
+                <Input
+                  type="password"
+                  required
+                  placeholder="New strong password"
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                />
+                <Input
+                  type="password"
+                  required
+                  placeholder="Confirm new password"
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                />
+                <Button type="submit" size="sm">Update Password</Button>
+              </form>
+
+              <div className="border-t border-[#E5EBEF] pt-4 space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-sm font-semibold text-[#123B50]">
+                    Two-Factor Authentication
+                  </span>
+                  <GenericStatusBadge
+                    status={user.twoFactorEnabled ? "ACTIVE" : "INACTIVE"}
                   />
-                  <Button type="submit" size="sm" variant="outline">
-                    Disable 2FA
-                  </Button>
-                </form>
-              )}
-              {qrUrl && (
-                <form onSubmit={enableTotp} className="space-y-3 rounded-xl border border-[#E5EBEF] bg-[#F7F9FA] p-4">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={qrUrl} alt="TOTP QR Code" className="h-40 w-40 rounded-lg border border-[#E5EBEF]" />
-                  <Input
-                    required
-                    placeholder="Enter 6-digit code"
-                    value={totpCode}
-                    onChange={(e) => setTotpCode(e.target.value)}
-                  />
-                  <Button type="submit" size="sm" variant="accent">Verify &amp; Enable 2FA</Button>
-                </form>
-              )}
-              {backupCodes.length > 0 && (
-                <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs">
-                  <p className="font-bold text-amber-900">Save Backup Codes (shown once):</p>
-                  <p className="mt-1 font-mono text-amber-800">{backupCodes.join(" • ")}</p>
                 </div>
-              )}
+                {!user.twoFactorEnabled && !qrUrl && (
+                  <Button type="button" size="sm" variant="outline" onClick={setupTotp}>
+                    Configure TOTP Authenticator
+                  </Button>
+                )}
+                {user.twoFactorEnabled && (
+                  <form onSubmit={disableTotp} className="flex gap-2">
+                    <Input
+                      required
+                      placeholder="Enter 6-digit code to disable 2FA"
+                      value={totpCode}
+                      onChange={(e) => setTotpCode(e.target.value)}
+                    />
+                    <Button type="submit" size="sm" variant="outline">
+                      Disable 2FA
+                    </Button>
+                  </form>
+                )}
+                {qrUrl && (
+                  <form onSubmit={enableTotp} className="space-y-3 rounded-xl border border-[#E5EBEF] bg-[#F7F9FA] p-4">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={qrUrl} alt="TOTP QR Code" className="h-40 w-40 rounded-lg border border-[#E5EBEF]" />
+                    <Input
+                      required
+                      placeholder="Enter 6-digit code"
+                      value={totpCode}
+                      onChange={(e) => setTotpCode(e.target.value)}
+                    />
+                    <Button type="submit" size="sm" variant="accent">Verify &amp; Enable 2FA</Button>
+                  </form>
+                )}
+                {backupCodes.length > 0 && (
+                  <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs">
+                    <p className="font-bold text-amber-900">Save Backup Codes (shown once):</p>
+                    <p className="mt-1 font-mono text-amber-800">{backupCodes.join(" • ")}</p>
+                  </div>
+                )}
+              </div>
             </div>
 
-            <div className="border-t border-[#E5EBEF] pt-4 space-y-2">
+            <div className="space-y-2 border-t border-[#E5EBEF] pt-4 md:border-t-0 md:border-l md:pt-0 md:pl-8">
               <Label>Active Sessions</Label>
               {sessions.map((s) => (
                 <div

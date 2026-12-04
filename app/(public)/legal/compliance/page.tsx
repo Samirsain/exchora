@@ -18,7 +18,7 @@ export default function CompliancePage() {
             <li>Foreign Exchange Management Act (FEMA) &amp; Reserve Bank of India (RBI) directives</li>
             <li>Authorized Dealer (AD Category) bank &amp; regulated remittance partner arrangements</li>
             <li>Applicable Payment Aggregator and payment service rules</li>
-            <li>Know Your Customer (KYC) and Anti-Money Laundering (AML) verification</li>
+            <li>Anti-Money Laundering (AML) &amp; authorized settlement verification</li>
             <li>Applicable tax withholding, TCS/GST reporting, and statutory audit logs</li>
           </ul>
           <p className="rounded-xl border border-[#E5EBEF] bg-[#F7F9FA] p-4 text-xs text-[#718096]">

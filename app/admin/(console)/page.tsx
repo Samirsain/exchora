@@ -124,22 +124,22 @@ async function AdminOverviewContent() {
         </p>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {metrics.map((m) => {
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
+        {metrics.map((m, idx) => {
           const Icon = m.icon;
           return (
-            <Card key={m.label}>
-              <CardContent className="flex items-center justify-between p-5">
-                <div>
-                  <p className="text-xs font-semibold uppercase tracking-wide text-[#718096]">
+            <Card key={m.label} className={idx === metrics.length - 1 ? "col-span-2 lg:col-span-1" : ""}>
+              <CardContent className="flex items-start justify-between gap-2 p-3.5 sm:items-center sm:p-5">
+                <div className="min-w-0">
+                  <p className="text-[11px] font-semibold uppercase leading-tight tracking-wide text-[#718096] sm:text-xs">
                     {m.label}
                   </p>
-                  <p className="mt-2 text-2xl font-extrabold text-[#123B50] tabular-nums">
+                  <p className="mt-1.5 truncate text-lg font-extrabold text-[#123B50] tabular-nums sm:mt-2 sm:text-2xl">
                     {m.val}
                   </p>
                 </div>
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#E5EBEF] bg-[#F7F9FA]">
-                  <Icon className="h-5 w-5 text-[#18A999]" />
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-[#E5EBEF] bg-[#F7F9FA] sm:h-11 sm:w-11">
+                  <Icon className="h-4 w-4 text-[#18A999] sm:h-5 sm:w-5" />
                 </div>
               </CardContent>
             </Card>

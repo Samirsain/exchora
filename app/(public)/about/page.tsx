@@ -53,7 +53,7 @@ export default function AboutPage() {
                 Regulatory Alignment
               </h2>
               <p className="text-sm text-[#718096]">
-                Designed around FEMA, RBI, KYC/AML, and authorized dealer partner
+                Designed around FEMA, RBI, AML, and authorized dealer partner
                 settlement controls with full action audit logging.
               </p>
             </CardContent>

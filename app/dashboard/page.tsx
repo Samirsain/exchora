@@ -80,22 +80,22 @@ async function CustomerOverviewContent() {
       </div>
 
       {/* KPI Grid */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         {stats.map((s) => {
           const Icon = s.icon;
           return (
             <Card key={s.label}>
-              <CardContent className="flex items-center justify-between p-5">
-                <div>
-                  <p className="text-xs font-semibold uppercase tracking-wide text-[#718096]">
+              <CardContent className="flex items-start justify-between gap-2 p-3.5 sm:items-center sm:p-5">
+                <div className="min-w-0">
+                  <p className="text-[11px] font-semibold uppercase leading-tight tracking-wide text-[#718096] sm:text-xs">
                     {s.label}
                   </p>
-                  <p className="mt-2 text-3xl font-extrabold text-[#123B50] tabular-nums">
+                  <p className="mt-1.5 text-2xl font-extrabold text-[#123B50] tabular-nums sm:mt-2 sm:text-3xl">
                     {s.value}
                   </p>
                 </div>
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#E5EBEF] bg-[#F7F9FA]">
-                  <Icon className={`h-5 w-5 ${s.tone}`} />
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-[#E5EBEF] bg-[#F7F9FA] sm:h-11 sm:w-11">
+                  <Icon className={`h-4 w-4 sm:h-5 sm:w-5 ${s.tone}`} />
                 </div>
               </CardContent>
             </Card>
@@ -160,53 +160,84 @@ async function CustomerOverviewContent() {
               </Button>
             </div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm">
-                <thead>
-                  <tr className="border-b border-[#E5EBEF] text-xs uppercase text-[#718096]">
-                    <th className="py-3 pr-4 font-semibold">Request ID</th>
-                    <th className="py-3 pr-4 font-semibold">USD</th>
-                    <th className="py-3 pr-4 font-semibold">Locked Rate</th>
-                    <th className="py-3 pr-4 font-semibold">Net INR</th>
-                    <th className="py-3 pr-4 font-semibold">Status</th>
-                    <th className="py-3 pr-4 font-semibold">Created</th>
-                    <th className="py-3 text-right font-semibold">Action</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[#E5EBEF]">
-                  {recent.map((r) => (
-                    <tr key={r.id} className="hover:bg-[#F7F9FA]/70">
-                      <td className="py-3.5 pr-4 font-mono text-xs font-bold text-[#123B50]">
+            <>
+              <div className="space-y-3 md:hidden">
+                {recent.map((r) => (
+                  <Link
+                    key={r.id}
+                    href={`/dashboard/transactions/${r.id}`}
+                    className="block rounded-xl border border-[#E5EBEF] bg-[#F7F9FA] p-4 transition-colors hover:border-[#18A999]/50"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-mono text-xs font-bold text-[#123B50]">
                         {r.referenceCode}
-                      </td>
-                      <td className="py-3.5 pr-4 font-semibold tabular-nums">
+                      </span>
+                      <RequestStatusBadge status={r.status} />
+                    </div>
+                    <div className="mt-3 flex items-baseline justify-between gap-2 tabular-nums">
+                      <span className="text-sm font-semibold text-[#172B3A]">
                         {formatUsd(r.usdAmount.toString())}
-                      </td>
-                      <td className="py-3.5 pr-4 tabular-nums text-[#718096]">
-                        ₹{Number(r.exchangeRate).toFixed(4)}
-                      </td>
-                      <td className="py-3.5 pr-4 font-bold text-[#123B50] tabular-nums">
+                      </span>
+                      <span className="text-base font-extrabold text-[#123B50]">
                         {formatInr(r.netInr.toString())}
-                      </td>
-                      <td className="py-3.5 pr-4">
-                        <RequestStatusBadge status={r.status} />
-                      </td>
-                      <td className="py-3.5 pr-4 text-xs text-[#718096]">
-                        {formatDateTime(r.createdAt)}
-                      </td>
-                      <td className="py-3.5 text-right">
-                        <Link
-                          href={`/dashboard/transactions/${r.id}`}
-                          className="text-xs font-semibold text-[#18A999] hover:underline"
-                        >
-                          View details →
-                        </Link>
-                      </td>
+                      </span>
+                    </div>
+                    <div className="mt-2 flex items-center justify-between text-xs text-[#718096]">
+                      <span>Locked ₹{Number(r.exchangeRate).toFixed(2)}</span>
+                      <span className="font-semibold text-[#18A999]">View details →</span>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+
+              <div className="hidden overflow-x-auto md:block">
+                <table className="w-full text-left text-sm">
+                  <thead>
+                    <tr className="border-b border-[#E5EBEF] text-xs uppercase text-[#718096]">
+                      <th className="py-3 pr-4 font-semibold">Request ID</th>
+                      <th className="py-3 pr-4 font-semibold">USD</th>
+                      <th className="py-3 pr-4 font-semibold">Locked Rate</th>
+                      <th className="py-3 pr-4 font-semibold">Net INR</th>
+                      <th className="py-3 pr-4 font-semibold">Status</th>
+                      <th className="py-3 pr-4 font-semibold">Created</th>
+                      <th className="py-3 text-right font-semibold">Action</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                  </thead>
+                  <tbody className="divide-y divide-[#E5EBEF]">
+                    {recent.map((r) => (
+                      <tr key={r.id} className="hover:bg-[#F7F9FA]/70">
+                        <td className="py-3.5 pr-4 font-mono text-xs font-bold text-[#123B50]">
+                          {r.referenceCode}
+                        </td>
+                        <td className="py-3.5 pr-4 font-semibold tabular-nums">
+                          {formatUsd(r.usdAmount.toString())}
+                        </td>
+                        <td className="py-3.5 pr-4 tabular-nums text-[#718096]">
+                          ₹{Number(r.exchangeRate).toFixed(4)}
+                        </td>
+                        <td className="py-3.5 pr-4 font-bold text-[#123B50] tabular-nums">
+                          {formatInr(r.netInr.toString())}
+                        </td>
+                        <td className="py-3.5 pr-4">
+                          <RequestStatusBadge status={r.status} />
+                        </td>
+                        <td className="py-3.5 pr-4 text-xs text-[#718096]">
+                          {formatDateTime(r.createdAt)}
+                        </td>
+                        <td className="py-3.5 text-right">
+                          <Link
+                            href={`/dashboard/transactions/${r.id}`}
+                            className="text-xs font-semibold text-[#18A999] hover:underline"
+                          >
+                            View details →
+                          </Link>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
           )}
         </CardContent>
       </Card>

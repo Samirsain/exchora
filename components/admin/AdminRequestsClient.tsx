@@ -164,78 +164,125 @@ export function AdminRequestsClient({
       </Card>
 
       <Card>
-        <CardContent className="overflow-x-auto p-6">
-          <table className="w-full text-left text-sm">
-            <thead>
-              <tr className="border-b border-[#E5EBEF] text-xs uppercase text-[#718096]">
-                <th className="py-3 pr-4">Request ID</th>
-                <th className="py-3 pr-4">Customer</th>
-                <th className="py-3 pr-4">USD</th>
-                <th className="py-3 pr-4">Rate</th>
-                <th className="py-3 pr-4">Gross INR</th>
-                <th className="py-3 pr-4">Fee</th>
-                <th className="py-3 pr-4">Final Payout</th>
-                <th className="py-3 pr-4">Status</th>
-                <th className="py-3 pr-4">Payment</th>
-                <th className="py-3 pr-4">Payout</th>
-                <th className="py-3 pr-4">Date</th>
-                <th className="py-3 text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#E5EBEF]">
-              {filtered.map((r) => (
-                <tr key={r.id} className="hover:bg-[#F7F9FA]/70">
-                  <td className="py-3.5 pr-4 font-mono text-xs font-bold text-[#123B50]">
+        <CardContent className="p-4 sm:p-6">
+          <div className="space-y-3 md:hidden">
+            {filtered.map((r) => (
+              <div
+                key={r.id}
+                className="rounded-xl border border-[#E5EBEF] bg-[#F7F9FA] p-4 space-y-2.5"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-mono text-xs font-bold text-[#123B50]">
                     {r.referenceCode}
-                  </td>
-                  <td className="py-3.5 pr-4">
-                    <p className="font-semibold text-[#123B50]">{r.user.name}</p>
-                    <p className="text-xs text-[#718096]">{r.user.email}</p>
-                  </td>
-                  <td className="py-3.5 pr-4 font-semibold tabular-nums">
-                    {formatUsd(r.usdAmount)}
-                  </td>
-                  <td className="py-3.5 pr-4 tabular-nums">
-                    ₹{Number(r.exchangeRate).toFixed(4)}
-                  </td>
-                  <td className="py-3.5 pr-4 tabular-nums">{formatInr(r.grossInr)}</td>
-                  <td className="py-3.5 pr-4 tabular-nums">{formatInr(r.serviceFee)}</td>
-                  <td className="py-3.5 pr-4 font-bold text-[#123B50] tabular-nums">
+                  </span>
+                  <RequestStatusBadge status={r.status} />
+                </div>
+                <div>
+                  <p className="font-semibold text-sm text-[#123B50]">{r.user.name}</p>
+                  <p className="text-xs text-[#718096]">{r.user.email}</p>
+                </div>
+                <div className="flex items-baseline justify-between gap-2 tabular-nums">
+                  <span className="text-sm font-semibold">{formatUsd(r.usdAmount)}</span>
+                  <span className="text-base font-extrabold text-[#123B50]">
                     {formatInr(r.netInr)}
-                  </td>
-                  <td className="py-3.5 pr-4">
-                    <RequestStatusBadge status={r.status} />
-                  </td>
-                  <td className="py-3.5 pr-4">
-                    <GenericStatusBadge status={r.paymentStatus} />
-                  </td>
-                  <td className="py-3.5 pr-4">
-                    <GenericStatusBadge status={r.payoutStatus} />
-                  </td>
-                  <td className="py-3.5 pr-4 text-xs text-[#718096]">
-                    {formatDateTime(r.createdAt)}
-                  </td>
-                  <td className="py-3.5 text-right">
-                    <div className="flex justify-end gap-2">
-                      <Button size="sm" variant="outline" onClick={() => openEditor(r)}>
-                        Manage
-                      </Button>
-                      <Button asChild size="sm" variant="ghost">
-                        <a
-                          href={`/api/requests/${r.id}/receipt`}
-                          target="_blank"
-                          rel="noreferrer"
-                          title="Download Receipt"
-                        >
-                          <Download className="h-4 w-4" />
-                        </a>
-                      </Button>
-                    </div>
-                  </td>
+                  </span>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <GenericStatusBadge status={r.paymentStatus} />
+                  <GenericStatusBadge status={r.payoutStatus} />
+                </div>
+                <div className="flex gap-2 pt-1">
+                  <Button size="sm" variant="outline" className="flex-1" onClick={() => openEditor(r)}>
+                    Manage Request
+                  </Button>
+                  <Button asChild size="sm" variant="ghost">
+                    <a
+                      href={`/api/requests/${r.id}/receipt`}
+                      target="_blank"
+                      rel="noreferrer"
+                      title="Download Receipt"
+                    >
+                      <Download className="h-4 w-4" />
+                    </a>
+                  </Button>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="hidden overflow-x-auto md:block">
+            <table className="w-full text-left text-sm">
+              <thead>
+                <tr className="border-b border-[#E5EBEF] text-xs uppercase text-[#718096]">
+                  <th className="py-3 pr-4">Request ID</th>
+                  <th className="py-3 pr-4">Customer</th>
+                  <th className="py-3 pr-4">USD</th>
+                  <th className="py-3 pr-4">Rate</th>
+                  <th className="py-3 pr-4">Gross INR</th>
+                  <th className="py-3 pr-4">Fee</th>
+                  <th className="py-3 pr-4">Final Payout</th>
+                  <th className="py-3 pr-4">Status</th>
+                  <th className="py-3 pr-4">Payment</th>
+                  <th className="py-3 pr-4">Payout</th>
+                  <th className="py-3 pr-4">Date</th>
+                  <th className="py-3 text-right">Actions</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody className="divide-y divide-[#E5EBEF]">
+                {filtered.map((r) => (
+                  <tr key={r.id} className="hover:bg-[#F7F9FA]/70">
+                    <td className="py-3.5 pr-4 font-mono text-xs font-bold text-[#123B50]">
+                      {r.referenceCode}
+                    </td>
+                    <td className="py-3.5 pr-4">
+                      <p className="font-semibold text-[#123B50]">{r.user.name}</p>
+                      <p className="text-xs text-[#718096]">{r.user.email}</p>
+                    </td>
+                    <td className="py-3.5 pr-4 font-semibold tabular-nums">
+                      {formatUsd(r.usdAmount)}
+                    </td>
+                    <td className="py-3.5 pr-4 tabular-nums">
+                      ₹{Number(r.exchangeRate).toFixed(4)}
+                    </td>
+                    <td className="py-3.5 pr-4 tabular-nums">{formatInr(r.grossInr)}</td>
+                    <td className="py-3.5 pr-4 tabular-nums">{formatInr(r.serviceFee)}</td>
+                    <td className="py-3.5 pr-4 font-bold text-[#123B50] tabular-nums">
+                      {formatInr(r.netInr)}
+                    </td>
+                    <td className="py-3.5 pr-4">
+                      <RequestStatusBadge status={r.status} />
+                    </td>
+                    <td className="py-3.5 pr-4">
+                      <GenericStatusBadge status={r.paymentStatus} />
+                    </td>
+                    <td className="py-3.5 pr-4">
+                      <GenericStatusBadge status={r.payoutStatus} />
+                    </td>
+                    <td className="py-3.5 pr-4 text-xs text-[#718096]">
+                      {formatDateTime(r.createdAt)}
+                    </td>
+                    <td className="py-3.5 text-right">
+                      <div className="flex justify-end gap-2">
+                        <Button size="sm" variant="outline" onClick={() => openEditor(r)}>
+                          Manage
+                        </Button>
+                        <Button asChild size="sm" variant="ghost">
+                          <a
+                            href={`/api/requests/${r.id}/receipt`}
+                            target="_blank"
+                            rel="noreferrer"
+                            title="Download Receipt"
+                          >
+                            <Download className="h-4 w-4" />
+                          </a>
+                        </Button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </CardContent>
       </Card>
 

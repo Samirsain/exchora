@@ -2,7 +2,6 @@ import { z } from "zod";
 import { prisma } from "@/lib/db/prisma";
 import { requireAdmin } from "@/lib/auth/session";
 import { adminCustomerActionSchema } from "@/lib/validations/schemas";
-import { getPrivateDocumentUrl } from "@/lib/storage/documents";
 import { createNotification } from "@/lib/notifications/service";
 import { getClientIp } from "@/lib/security/rate-limit";
 import {
@@ -52,19 +51,6 @@ export async function GET(request: Request) {
         lastLoginAt: true,
         createdAt: true,
         _count: { select: { exchangeRequests: true } },
-        kycRecords: {
-          orderBy: { submittedAt: "desc" },
-          take: 2,
-          select: {
-            id: true,
-            documentType: true,
-            documentNumberLast4: true,
-            documentStoragePath: true,
-            status: true,
-            reviewNote: true,
-            submittedAt: true,
-          },
-        },
         exchangeRequests: {
           orderBy: { createdAt: "desc" },
           take: 5,
@@ -81,19 +67,7 @@ export async function GET(request: Request) {
       take: 100,
     });
 
-    const enriched = await Promise.all(
-      customers.map(async (c) => ({
-        ...c,
-        kycRecords: await Promise.all(
-          c.kycRecords.map(async (k) => ({
-            ...k,
-            documentSignedUrl: await getPrivateDocumentUrl(k.documentStoragePath),
-          }))
-        ),
-      }))
-    );
-
-    return jsonOk({ customers: enriched });
+    return jsonOk({ customers });
   } catch (err) {
     return handleApiError(err);
   }
@@ -142,18 +116,6 @@ export async function PATCH(request: Request) {
         });
       }
 
-      if (input.kycRecordId && input.verificationStatus) {
-        await tx.kycRecord.update({
-          where: { id: input.kycRecordId },
-          data: {
-            status: input.verificationStatus,
-            reviewerId: admin.id,
-            reviewNote: input.kycReviewNote || null,
-            reviewedAt: new Date(),
-          },
-        });
-      }
-
       await tx.adminActivityLog.create({
         data: {
           adminId: admin.id,
@@ -176,7 +138,7 @@ export async function PATCH(request: Request) {
       userId: customer.id,
       email: customer.email,
       title: "Account Status Updated",
-      message: `Your account status is ${updated.accountStatus} and verification status is ${updated.verificationStatus.replace(/_/g, " ")}.`,
+      message: `Your account status has been updated to ${updated.accountStatus}.`,
       type: "ACCOUNT",
     });
 

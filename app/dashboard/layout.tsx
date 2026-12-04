@@ -25,8 +25,8 @@ async function DashboardUserBadge() {
       <div className="rounded-xl border border-[#E5EBEF] bg-[#F7F9FA] p-3">
         <p className="truncate text-xs font-bold text-[#123B50]">{user.name}</p>
         <p className="truncate text-[11px] text-[#718096]">{user.email}</p>
-        <Badge variant="teal" className="mt-2 text-[10px]">
-          {user.verificationStatus.replace(/_/g, " ")}
+        <Badge variant={user.accountStatus === "ACTIVE" ? "teal" : "amber"} className="mt-2 text-[10px]">
+          {user.accountStatus === "ACTIVE" ? "Active Account" : user.accountStatus}
         </Badge>
       </div>
     </div>

@@ -26,9 +26,9 @@ async function HeroCalculatorSlot() {
 async function CurrentRateBanner() {
   const rate = await getCachedActiveRate();
   return (
-    <section id="rates" className="mx-auto max-w-7xl px-4 pt-20 sm:px-6 lg:px-8">
+    <section id="rates" className="mx-auto max-w-7xl px-4 pt-12 sm:px-6 sm:pt-20 lg:px-8">
       <Card className="overflow-hidden border-[#E5EBEF] bg-white">
-        <CardContent className="grid gap-8 p-8 md:grid-cols-3 md:items-center md:p-10">
+        <CardContent className="grid gap-6 p-5 sm:p-8 md:grid-cols-3 md:items-center md:gap-8 md:p-10">
           <div className="space-y-2">
             <Badge variant={rate?.isServiceEnabled ? "teal" : "amber"}>
               {rate?.isServiceEnabled ? "Admin-Controlled Live Rate" : "Service Paused"}
@@ -87,35 +87,35 @@ export default function HomePage() {
     <div>
       {/* Hero */}
       <section className="border-b border-[#E5EBEF] bg-white">
-        <div className="mx-auto grid max-w-7xl gap-12 px-4 py-16 sm:px-6 lg:grid-cols-12 lg:items-center lg:gap-10 lg:px-8 lg:py-24">
-          <div className="space-y-7 lg:col-span-6">
+        <div className="mx-auto grid max-w-7xl gap-8 px-4 py-8 sm:px-6 sm:py-16 lg:grid-cols-12 lg:items-center lg:gap-10 lg:px-8 lg:py-24">
+          <div className="space-y-5 sm:space-y-7 lg:col-span-6">
             <Badge variant="navy" className="px-3 py-1">
               <TrendingUp className="h-3.5 w-3.5 text-[#18A999]" />
               USD → INR Regulated Corridor
             </Badge>
 
-            <h1 className="font-[family-name:var(--font-jakarta)] text-4xl font-extrabold leading-[1.12] tracking-tight text-[#123B50] sm:text-5xl">
+            <h1 className="font-[family-name:var(--font-jakarta)] text-[1.95rem] font-extrabold leading-[1.15] tracking-tight text-[#123B50] sm:text-5xl sm:leading-[1.12]">
               Exchange USD to INR. Simple, Secure &amp; Transparent.
             </h1>
 
-            <p className="max-w-xl text-lg leading-relaxed text-[#718096]">
+            <p className="max-w-xl text-base leading-relaxed text-[#718096] sm:text-lg">
               Calculate your exchange instantly and submit your exchange request with a
               transparent conversion rate.
             </p>
 
-            <div className="flex flex-wrap items-center gap-3.5">
-              <Button asChild variant="accent" size="lg">
+            <div className="grid grid-cols-1 gap-3 sm:flex sm:flex-wrap sm:items-center sm:gap-3.5">
+              <Button asChild variant="accent" size="lg" className="w-full min-h-12 sm:w-auto">
                 <Link href="/dashboard/exchange">
                   Exchange Now
                   <ArrowRight className="h-4 w-4" />
                 </Link>
               </Button>
-              <Button asChild variant="outline" size="lg">
+              <Button asChild variant="outline" size="lg" className="w-full min-h-11 sm:w-auto">
                 <Link href="/how-it-works">How It Works</Link>
               </Button>
             </div>
 
-            <div className="grid gap-3 pt-4 sm:grid-cols-3">
+            <div className="grid grid-cols-2 gap-3 pt-2 sm:grid-cols-3 sm:pt-4">
               <div className="flex items-center gap-2 text-xs font-semibold text-[#172B3A]">
                 <Lock className="h-4 w-4 text-[#18A999]" />
                 Quote-Locked Rates

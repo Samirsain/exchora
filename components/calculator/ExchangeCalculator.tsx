@@ -63,10 +63,9 @@ export function ExchangeCalculator({
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 12 }}
+      initial={false}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.35, ease: "easeOut" }}
-      className="rounded-2xl border border-[#E5EBEF] bg-white p-6 shadow-[0_12px_36px_rgba(18,59,80,0.08)] sm:p-7"
+      className="rounded-2xl border border-[#E5EBEF] bg-white p-5 shadow-[0_12px_36px_rgba(18,59,80,0.08)] sm:p-7"
     >
       <div className="mb-5 flex items-center justify-between border-b border-[#E5EBEF] pb-4">
         <div className="flex items-center gap-2.5">
@@ -101,7 +100,7 @@ export function ExchangeCalculator({
 
       {/* You Send */}
       <div className="space-y-2">
-        <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wide text-[#718096]">
+        <div className="flex flex-wrap items-center justify-between gap-1 text-xs font-semibold uppercase tracking-wide text-[#718096]">
           <label htmlFor="calc-usd-input">You Send (USD)</label>
           {rateData && (
             <span>
@@ -130,13 +129,13 @@ export function ExchangeCalculator({
           </span>
         </div>
 
-        <div className="flex flex-wrap gap-2 pt-1">
+        <div className="grid grid-cols-4 gap-2 pt-1 sm:flex sm:flex-wrap">
           {PRESET_AMOUNTS.map((preset) => (
             <button
               key={preset}
               type="button"
               onClick={() => setUsdInput(preset)}
-              className={`rounded-lg border px-2.5 py-1 text-xs font-semibold transition-colors cursor-pointer ${
+              className={`min-h-10 rounded-lg border px-2 py-1.5 text-xs font-semibold transition-colors cursor-pointer sm:min-h-0 sm:px-2.5 sm:py-1 ${
                 usdInput === preset
                   ? "border-[#18A999] bg-[#18A999]/10 text-[#0F766E]"
                   : "border-[#E5EBEF] bg-white text-[#718096] hover:border-[#123B50]/30 hover:text-[#123B50]"
@@ -216,7 +215,7 @@ export function ExchangeCalculator({
       )}
 
       {quote.valid ? (
-        <Button asChild variant="accent" size="lg" className="w-full justify-between text-base">
+        <Button asChild variant="accent" size="lg" className="min-h-12 w-full justify-between text-base">
           <Link href={targetHref}>
             <span>Exchange Now</span>
             <ArrowRight className="h-4 w-4" />

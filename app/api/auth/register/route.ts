@@ -83,8 +83,8 @@ export async function POST(request: Request) {
       createNotification({
         userId: user.id,
         email: user.email,
-        title: "Verify your Exchora email",
-        message: `Welcome to Exchora, ${user.name}! Your account is active. Complete email & KYC verification in your Profile to streamline payouts.`,
+        title: "Welcome to Exchora",
+        message: `Welcome to Exchora, ${user.name}! Your account is active. Add an INR bank beneficiary in your Profile or Exchange page to start exchanging USD to INR.`,
         type: "ACCOUNT",
       }),
       notifyAllAdmins({

@@ -63,7 +63,7 @@ const REASONS = [
   },
   {
     title: "Regulated Workflow & Support",
-    desc: "Designed for authorized financial partner settlement under FEMA, RBI, KYC, and AML guardrails with dedicated support.",
+    desc: "Designed for authorized financial partner settlement under FEMA, RBI, and AML guardrails with dedicated support.",
     icon: HeadphonesIcon,
   },
 ];
@@ -87,7 +87,7 @@ const FAQS = [
   },
   {
     q: "What compliance standards apply before real-money settlement?",
-    a: "Real-money cross-border remittance and INR payouts operate strictly through authorized dealer banks or regulated financial partners in accordance with FEMA, RBI, Payment Aggregator, and KYC/AML requirements.",
+    a: "Real-money cross-border remittance and INR payouts operate strictly through authorized dealer banks or regulated financial partners in accordance with FEMA, RBI, Payment Aggregator, and AML requirements.",
   },
 ];
 
@@ -250,7 +250,7 @@ export function SupportCtaSection() {
             Need help with a transfer or beneficiary verification?
           </h2>
           <p className="mt-2 text-sm text-[#718096]">
-            Reach our operations desk directly for settlement references, KYC assistance,
+            Reach our operations desk directly for settlement references, payout assistance,
             or compliance inquiries.
           </p>
         </div>

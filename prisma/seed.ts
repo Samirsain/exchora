@@ -22,7 +22,7 @@ async function main() {
       phone: "+18005550194",
       passwordHash: adminHash,
       role: "ADMIN",
-      verificationStatus: "KYC_VERIFIED",
+      verificationStatus: "EMAIL_VERIFIED",
       accountStatus: "ACTIVE",
       emailVerifiedAt: new Date(),
       termsAcceptedAt: new Date(),

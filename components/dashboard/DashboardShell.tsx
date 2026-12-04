@@ -3,6 +3,7 @@
 import { Suspense, useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   LayoutDashboard,
   ArrowLeftRight,
@@ -31,8 +32,53 @@ const CUSTOMER_NAV: NavLink[] = [
   { href: "/dashboard", label: "Overview", icon: "overview" },
   { href: "/dashboard/exchange", label: "New Exchange", icon: "exchange" },
   { href: "/dashboard/transactions", label: "My Requests", icon: "transactions" },
-  { href: "/dashboard/profile", label: "Profile & KYC", icon: "profile" },
+  { href: "/dashboard/profile", label: "Profile & Security", icon: "profile" },
 ];
+
+function MobileBottomNav() {
+  const pathname = usePathname();
+  const items = [
+    { href: "/dashboard", label: "Home", icon: "overview" as const },
+    { href: "/dashboard/exchange", label: "Exchange", icon: "exchange" as const },
+    { href: "/dashboard/transactions", label: "Requests", icon: "transactions" as const },
+    { href: "/dashboard/profile", label: "Profile", icon: "profile" as const },
+  ];
+  return (
+    <nav
+      aria-label="Mobile Bottom Navigation"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-[#E5EBEF] bg-white/95 backdrop-blur-md lg:hidden"
+    >
+      <div className="mx-auto grid max-w-lg grid-cols-4 px-2 py-1.5">
+        {items.map((item) => {
+          const active =
+            item.href === "/dashboard"
+              ? pathname === "/dashboard"
+              : pathname.startsWith(item.href);
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              className={cn(
+                "flex min-h-12 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1 text-[11px] font-semibold transition-colors",
+                active ? "text-[#123B50]" : "text-[#718096] hover:text-[#123B50]"
+              )}
+            >
+              <span
+                className={cn(
+                  "flex h-7 w-11 items-center justify-center rounded-full transition-colors",
+                  active ? "bg-[#18A999]/15 text-[#0F766E]" : ""
+                )}
+              >
+                {renderNavIcon(item.icon)}
+              </span>
+              <span>{item.label}</span>
+            </Link>
+          );
+        })}
+      </div>
+    </nav>
+  );
+}
 
 function renderNavIcon(icon: NavLink["icon"]) {
   switch (icon) {
@@ -141,7 +187,7 @@ function NotificationBell() {
       </button>
 
       {notifOpen && (
-        <div className="absolute right-0 top-12 z-50 w-80 rounded-2xl border border-[#E5EBEF] bg-white p-4 shadow-xl sm:w-96">
+        <div className="fixed inset-x-4 top-18 z-50 rounded-2xl border border-[#E5EBEF] bg-white p-4 shadow-xl sm:absolute sm:inset-x-auto sm:right-0 sm:top-12 sm:w-96">
           <div className="mb-3 flex items-center justify-between border-b border-[#E5EBEF] pb-2">
             <span className="text-sm font-bold text-[#123B50]">Notifications</span>
             {unreadCount > 0 && (
@@ -256,36 +302,60 @@ export function DashboardShell({
       </aside>
 
       {/* Mobile Drawer */}
-      {sidebarOpen && (
-        <div className="fixed inset-0 z-50 flex lg:hidden">
-          <div
-            className="fixed inset-0 bg-slate-900/40"
-            onClick={() => setSidebarOpen(false)}
-          />
-          <aside className="relative z-10 flex w-72 flex-col bg-white p-4 shadow-xl">
-            <div className="mb-6 flex items-center justify-between border-b border-[#E5EBEF] pb-4">
-              <BrandLogo variant="primary" size="sm" />
-              <button
-                type="button"
-                onClick={() => setSidebarOpen(false)}
-                className="rounded-lg p-1.5 text-[#718096]"
-                aria-label="Close navigation"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-            <nav className="flex-1 space-y-1">
-              <Suspense fallback={null}>
-                <CustomerNavLinks onNavigate={() => setSidebarOpen(false)} />
-              </Suspense>
-            </nav>
-            <Button variant="outline" className="mt-4 w-full" disabled={loggingOut} onClick={handleLogout}>
-              {loggingOut ? <Loader2 className="h-4 w-4 animate-spin" /> : <LogOut className="h-4 w-4" />}
-              {loggingOut ? "Signing out..." : "Sign Out"}
-            </Button>
-          </aside>
-        </div>
-      )}
+      <AnimatePresence>
+        {sidebarOpen && (
+          <div className="fixed inset-0 z-50 flex lg:hidden">
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="fixed inset-0 bg-slate-900/45"
+              onClick={() => setSidebarOpen(false)}
+            />
+            <motion.aside
+              initial={{ x: "-100%" }}
+              animate={{ x: 0 }}
+              exit={{ x: "-100%" }}
+              transition={{ type: "spring", stiffness: 360, damping: 32 }}
+              className="relative z-10 flex w-72 max-w-[82vw] flex-col bg-white p-4 shadow-xl"
+            >
+              <div className="mb-5 flex items-center justify-between border-b border-[#E5EBEF] pb-4">
+                <BrandLogo variant="primary" size="sm" />
+                <button
+                  type="button"
+                  onClick={() => setSidebarOpen(false)}
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-[#718096]"
+                  aria-label="Close navigation"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
+              <nav className="flex-1 space-y-1">
+                <Suspense fallback={null}>
+                  <CustomerNavLinks onNavigate={() => setSidebarOpen(false)} />
+                </Suspense>
+                {isAdmin && (
+                  <Link
+                    href="/admin"
+                    onClick={() => setSidebarOpen(false)}
+                    className="mt-3 flex items-center gap-3 rounded-xl border border-[#18A999]/30 bg-[#18A999]/8 px-3.5 py-2.5 text-sm font-semibold text-[#0F766E]"
+                  >
+                    <ShieldCheck className="h-4 w-4" />
+                    <span>Admin Console</span>
+                  </Link>
+                )}
+              </nav>
+              <div className="mt-4 border-t border-[#E5EBEF] pt-4">
+                {userBadge}
+                <Button variant="outline" size="lg" className="w-full" disabled={loggingOut} onClick={handleLogout}>
+                  {loggingOut ? <Loader2 className="h-4 w-4 animate-spin" /> : <LogOut className="h-4 w-4" />}
+                  {loggingOut ? "Signing out..." : "Sign Out"}
+                </Button>
+              </div>
+            </motion.aside>
+          </div>
+        )}
+      </AnimatePresence>
 
       {/* Main Content Area */}
       <div className="flex min-w-0 flex-1 flex-col">
@@ -294,7 +364,7 @@ export function DashboardShell({
             <button
               type="button"
               onClick={() => setSidebarOpen(true)}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#E5EBEF] text-[#172B3A] lg:hidden"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[#E5EBEF] text-[#172B3A] lg:hidden"
               aria-label="Open menu"
             >
               <Menu className="h-5 w-5" />
@@ -307,8 +377,8 @@ export function DashboardShell({
             </span>
           </div>
 
-          <div className="flex items-center gap-3">
-            <Button asChild variant="accent" size="sm" className="hidden sm:inline-flex">
+          <div className="flex items-center gap-2 sm:gap-3">
+            <Button asChild variant="accent" size="sm" className="h-9 px-3 text-xs sm:h-9 sm:px-4 sm:text-sm">
               <Link href="/dashboard/exchange">New Exchange</Link>
             </Button>
 
@@ -318,8 +388,12 @@ export function DashboardShell({
           </div>
         </header>
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8">{children}</main>
+        <main className="flex-1 p-4 pb-24 sm:p-6 lg:p-8 lg:pb-8">{children}</main>
       </div>
+
+      <Suspense fallback={null}>
+        <MobileBottomNav />
+      </Suspense>
     </div>
   );
 }

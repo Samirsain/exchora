@@ -37,7 +37,7 @@ export function isSupabaseStorageConfigured(): boolean {
 }
 
 export async function uploadPrivateDocument(params: {
-  folder: "payment-proofs" | "kyc";
+  folder: "payment-proofs";
   userId: string;
   fileName: string;
   mimeType: string;

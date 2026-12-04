@@ -28,7 +28,7 @@ export default function TermsPage() {
           </p>
           <p>
             <strong>Verification &amp; Compliance:</strong> Users must provide accurate
-            identity, KYC, and beneficiary details. Exchora reserves the right to pause,
+            account, payment reference, and beneficiary details. Exchora reserves the right to pause,
             reject, or refund requests failing independent settlement verification or
             compliance checks.
           </p>

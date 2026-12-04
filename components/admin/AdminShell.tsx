@@ -33,6 +33,39 @@ const ADMIN_NAV = [
   { href: "/admin/settings", label: "Settings & Brand", icon: Settings },
 ];
 
+function AdminMobileQuickBar() {
+  const pathname = usePathname();
+  return (
+    <nav
+      aria-label="Admin Mobile Quick Navigation"
+      className="flex gap-1.5 overflow-x-auto border-b border-[#E5EBEF] bg-white px-4 py-2 lg:hidden"
+    >
+      {ADMIN_NAV.map((item) => {
+        const Icon = item.icon;
+        const active =
+          item.href === "/admin"
+            ? pathname === "/admin"
+            : pathname.startsWith(item.href);
+        return (
+          <Link
+            key={item.href}
+            href={item.href}
+            className={cn(
+              "inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors",
+              active
+                ? "border-[#123B50] bg-[#123B50] text-white"
+                : "border-[#E5EBEF] bg-[#F7F9FA] text-[#718096]"
+            )}
+          >
+            <Icon className="h-3.5 w-3.5" />
+            <span>{item.label}</span>
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
+
 function AdminNavLinks({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
   return (
@@ -129,14 +162,18 @@ export function AdminShell({
                 <AdminNavLinks onNavigate={() => setOpen(false)} />
               </Suspense>
             </nav>
-            <Button
-              variant="outline"
-              className="mt-4 border-white/20 bg-transparent text-white"
-              disabled={loggingOut}
-              onClick={handleLogout}
-            >
-              {loggingOut ? "Signing out..." : "Sign Out"}
-            </Button>
+            <div className="mt-4 space-y-3 border-t border-white/10 pt-4">
+              {adminBadge}
+              <Button
+                variant="outline"
+                size="lg"
+                className="w-full border-white/20 bg-transparent text-white"
+                disabled={loggingOut}
+                onClick={handleLogout}
+              >
+                {loggingOut ? "Signing out..." : "Sign Out"}
+              </Button>
+            </div>
           </aside>
         </div>
       )}
@@ -148,7 +185,7 @@ export function AdminShell({
             <button
               type="button"
               onClick={() => setOpen(true)}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#E5EBEF] text-[#172B3A] lg:hidden"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[#E5EBEF] text-[#172B3A] lg:hidden"
               aria-label="Open admin menu"
             >
               <Menu className="h-5 w-5" />
@@ -170,6 +207,10 @@ export function AdminShell({
             </Button>
           </div>
         </header>
+
+        <Suspense fallback={null}>
+          <AdminMobileQuickBar />
+        </Suspense>
 
         <main className="flex-1 p-4 sm:p-6 lg:p-8">{children}</main>
       </div>

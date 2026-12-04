@@ -84,8 +84,8 @@ export function IndianExchangeActivitySection() {
   );
 
   return (
-    <section className="mx-auto max-w-7xl px-4 pt-16 sm:px-6 lg:px-8">
-      <div className="relative overflow-hidden rounded-3xl border border-[#1E4B63] bg-gradient-to-br from-[#0B2638] via-[#123B50] to-[#0D374F] p-6 text-white shadow-xl sm:p-10">
+    <section className="mx-auto max-w-7xl px-4 pt-12 sm:px-6 sm:pt-16 lg:px-8">
+      <div className="relative overflow-hidden rounded-3xl border border-[#1E4B63] bg-gradient-to-br from-[#0B2638] via-[#123B50] to-[#0D374F] p-5 text-white shadow-xl sm:p-10">
         <div className="pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full bg-[#18A999]/20 blur-3xl" />
         <div className="pointer-events-none absolute -bottom-24 -left-24 h-72 w-72 rounded-full bg-[#18A999]/10 blur-3xl" />
 
@@ -114,16 +114,20 @@ export function IndianExchangeActivitySection() {
               Mumbai—see USD-to-INR bank payouts locked at transparent rates across India.
             </p>
 
-            <div className="grid grid-cols-1 gap-3 pt-1 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3">
-              {INDIAN_CORRIDOR_HIGHLIGHTS.map((stat) => (
+            <div className="grid grid-cols-2 gap-2.5 pt-1 sm:grid-cols-3">
+              {INDIAN_CORRIDOR_HIGHLIGHTS.map((stat, idx) => (
                 <div
                   key={stat.label}
-                  className="rounded-2xl border border-white/12 bg-white/6 px-3.5 py-3 backdrop-blur-sm"
+                  className={`rounded-2xl border border-white/12 bg-white/6 px-3 py-2.5 backdrop-blur-sm ${
+                    idx === 2 ? "col-span-2 sm:col-span-1" : ""
+                  }`}
                 >
-                  <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+                  <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-400 sm:text-[11px]">
                     {stat.label}
                   </p>
-                  <p className="mt-1 text-sm font-extrabold text-white">{stat.value}</p>
+                  <p className="mt-0.5 text-xs font-extrabold text-white sm:mt-1 sm:text-sm">
+                    {stat.value}
+                  </p>
                 </div>
               ))}
             </div>
@@ -179,7 +183,7 @@ export function IndianExchangeActivitySection() {
                           </p>
                           <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-bold text-emerald-300">
                             <BadgeCheck className="h-3.5 w-3.5" />
-                            KYC Verified
+                            Payout Verified
                           </span>
                         </div>
                         <p className="mt-0.5 flex items-center gap-1.5 text-xs text-slate-300">
@@ -423,11 +427,11 @@ export function IndianTestimonialsSection() {
         </motion.div>
       </AnimatePresence>
 
-      <div className="mt-10 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#E5EBEF] bg-white px-6 py-4">
+        <div className="mt-6 flex flex-col gap-3 rounded-2xl border border-[#E5EBEF] bg-white p-5 sm:mt-10 sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:py-4">
         <p className="text-sm text-[#718096]">
           Ready to lock today&apos;s live USD → INR rate for your Indian bank account?
         </p>
-        <Button asChild variant="accent" size="default">
+        <Button asChild variant="accent" size="default" className="min-h-11 w-full sm:w-auto">
           <Link href="/dashboard/exchange">
             Exchange USD to INR
             <ArrowRight className="h-4 w-4" />

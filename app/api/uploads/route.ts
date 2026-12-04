@@ -21,8 +21,7 @@ export async function POST(request: Request) {
 
     const formData = await request.formData();
     const file = formData.get("file");
-    const folderRaw = formData.get("folder");
-    const folder = folderRaw === "kyc" ? "kyc" : "payment-proofs";
+    const folder = "payment-proofs" as const;
 
     if (!(file instanceof File)) {
       return jsonError("A document file is required.", 400);

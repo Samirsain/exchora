@@ -3,6 +3,7 @@
 import { Suspense, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   Menu,
   X,
@@ -139,61 +140,85 @@ export function SiteHeader({
           )}
         </div>
 
-        <button
-          type="button"
-          className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[#E5EBEF] text-[#172B3A] md:hidden"
-          onClick={() => setMobileOpen((v) => !v)}
-          aria-label="Toggle navigation menu"
-        >
-          {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-        </button>
+        <div className="flex items-center gap-2 md:hidden">
+          {userRole === "ADMIN" ? (
+            <Button asChild size="sm" className="h-9 px-3 text-xs">
+              <Link href="/admin">Admin</Link>
+            </Button>
+          ) : userRole === "CUSTOMER" ? (
+            <Button asChild size="sm" className="h-9 px-3 text-xs">
+              <Link href="/dashboard">Dashboard</Link>
+            </Button>
+          ) : (
+            <Button asChild variant="accent" size="sm" className="h-9 px-3 text-xs">
+              <Link href="/register">Get Started</Link>
+            </Button>
+          )}
+          <button
+            type="button"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[#E5EBEF] text-[#172B3A]"
+            onClick={() => setMobileOpen((v) => !v)}
+            aria-label="Toggle navigation menu"
+          >
+            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
+        </div>
       </div>
 
-      {mobileOpen && (
-        <div className="border-t border-[#E5EBEF] bg-white px-4 py-4 md:hidden">
-          <div className="flex flex-col gap-3">
-            {NAV_ITEMS.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={() => setMobileOpen(false)}
-                className="rounded-lg px-3 py-2 text-sm font-medium text-[#172B3A] hover:bg-[#F7F9FA]"
-              >
-                {item.label}
-              </Link>
-            ))}
-            <div className="mt-2 flex flex-col gap-2 border-t border-[#E5EBEF] pt-3">
-              {userRole ? (
-                <>
-                  <Button asChild className="w-full">
-                    <Link href={userRole === "ADMIN" ? "/admin" : "/dashboard"}>
-                      Go to Dashboard
-                    </Link>
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    className="w-full"
-                    disabled={loggingOut}
-                    onClick={handleLogout}
-                  >
-                    {loggingOut ? "Signing out..." : "Sign Out"}
-                  </Button>
-                </>
-              ) : (
-                <>
-                  <Button asChild variant="outline" className="w-full">
-                    <Link href="/login">Login</Link>
-                  </Button>
-                  <Button asChild variant="accent" className="w-full">
-                    <Link href="/register">Get Started</Link>
-                  </Button>
-                </>
-              )}
+      <AnimatePresence>
+        {mobileOpen && (
+          <motion.div
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.18, ease: "easeOut" }}
+            className="border-t border-[#E5EBEF] bg-white px-4 py-4 shadow-lg md:hidden"
+          >
+            <div className="flex flex-col gap-1.5">
+              {NAV_ITEMS.map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setMobileOpen(false)}
+                  className="flex min-h-11 items-center rounded-xl px-3.5 py-2 text-sm font-semibold text-[#172B3A] hover:bg-[#F7F9FA]"
+                >
+                  {item.label}
+                </Link>
+              ))}
+              <div className="mt-2 flex flex-col gap-2.5 border-t border-[#E5EBEF] pt-3">
+                {userRole ? (
+                  <>
+                    <Button asChild size="lg" className="w-full">
+                      <Link href={userRole === "ADMIN" ? "/admin" : "/dashboard"}>
+                        Go to Dashboard
+                      </Link>
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="lg"
+                      className="w-full"
+                      disabled={loggingOut}
+                      onClick={handleLogout}
+                    >
+                      {loggingOut ? "Signing out..." : "Sign Out"}
+                    </Button>
+                  </>
+                ) : (
+                  <>
+                    <Button asChild variant="outline" size="lg" className="w-full">
+                      <Link href="/login">Login</Link>
+                    </Button>
+                    <Button asChild variant="accent" size="lg" className="w-full">
+                      <Link href="/register">Get Started</Link>
+                    </Button>
+                  </>
+                )}
+              </div>
             </div>
-          </div>
-        </div>
-      )}
+          </motion.div>
+        )}
+      </AnimatePresence>
     </header>
   );
 }

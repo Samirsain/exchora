@@ -7,8 +7,8 @@ Exchora is a modern USD-to-INR currency exchange platform built with **Next.js (
 ## Features
 
 - **Public Website & Live Calculator**: Real-time USD-to-INR conversion backed by database exchange rates, decimal-exact fee breakdowns (`decimal.js`), FAQs, compliance policies, and support ticketing.
-- **Customer Dashboard (`/dashboard`)**: Quote-locked exchange request submission, draft/cancel lifecycle across 12 auditable statuses, private payment proof upload, KYC submission, encrypted INR bank beneficiaries, TOTP 2FA, notifications, and printable receipts.
-- **Admin Operations Console (`/admin`)**: Real-time DB metrics and Recharts analytics, instant/scheduled exchange rate management with pre-publish simulation, request lifecycle & refund controls, independent payment verification, INR payout settlement & receipts, customer/KYC moderation, brand asset management, and immutable admin activity logs.
+- **Customer Dashboard (`/dashboard`)**: Quote-locked exchange request submission, draft/cancel lifecycle across 12 auditable statuses, private payment proof upload, encrypted INR bank beneficiaries, TOTP 2FA, notifications, and printable receipts.
+- **Admin Operations Console (`/admin`)**: Real-time DB metrics and Recharts analytics, instant/scheduled exchange rate management with pre-publish simulation, request lifecycle & refund controls, independent payment verification, INR payout settlement & receipts, customer account moderation, brand asset management, and immutable admin activity logs.
 
 ## Tech Stack
 
@@ -49,4 +49,4 @@ Exchora is a modern USD-to-INR currency exchange platform built with **Next.js (
 
 ## Compliance Note
 
-Cross-border currency collection and INR payouts must be executed exclusively through authorized dealer banks or regulated financial partners in compliance with applicable FEMA, RBI, Payment Aggregator, KYC, and AML regulations.
+Cross-border currency collection and INR payouts must be executed exclusively through authorized dealer banks or regulated financial partners in compliance with applicable FEMA, RBI, Payment Aggregator, and AML regulations.

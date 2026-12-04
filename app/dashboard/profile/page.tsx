@@ -13,7 +13,7 @@ async function ProfileContent() {
     return (
       <Card>
         <CardContent className="p-8 text-sm text-[#718096]">
-          Connect PostgreSQL / Supabase in .env to manage your profile and KYC verification.
+          Connect PostgreSQL / Supabase in .env to manage your profile, beneficiaries, and security.
         </CardContent>
       </Card>
     );
@@ -22,7 +22,7 @@ async function ProfileContent() {
   const session = await getCurrentSession();
   if (!session) redirect("/login");
 
-  const [user, kycRecords, beneficiaries, sessions] = await Promise.all([
+  const [user, beneficiaries, sessions] = await Promise.all([
     prisma.user.findUnique({
       where: { id: session.id },
       select: {
@@ -35,10 +35,6 @@ async function ProfileContent() {
         emailVerifiedAt: true,
         twoFactorEnabled: true,
       },
-    }),
-    prisma.kycRecord.findMany({
-      where: { userId: session.id },
-      orderBy: { submittedAt: "desc" },
     }),
     prisma.beneficiary.findMany({
       where: { userId: session.id },
@@ -58,14 +54,6 @@ async function ProfileContent() {
         ...user,
         emailVerifiedAt: user.emailVerifiedAt ? user.emailVerifiedAt.toISOString() : null,
       }}
-      kycRecords={kycRecords.map((k) => ({
-        id: k.id,
-        documentType: k.documentType,
-        documentNumberLast4: k.documentNumberLast4,
-        status: k.status,
-        reviewNote: k.reviewNote,
-        submittedAt: k.submittedAt.toISOString(),
-      }))}
       beneficiaries={beneficiaries.map((b) => ({
         id: b.id,
         accountHolderName: b.accountHolderName,

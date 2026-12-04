@@ -64,7 +64,8 @@ export const beneficiarySchema = z.object({
   accountNumber: z
     .string()
     .trim()
-    .regex(/^\d{6,20}$/, "Enter a valid bank account number (6–20 digits)."),
+    .transform((v) => v.replace(/[\s-]+/g, ""))
+    .refine((v) => /^\d{6,20}$/.test(v), "Enter a valid bank account number (6–20 digits)."),
   ifscCode: z
     .string()
     .trim()
@@ -195,12 +196,8 @@ export const supportTicketSchema = z.object({
 
 export const adminCustomerActionSchema = z.object({
   accountStatus: z.enum(["ACTIVE", "SUSPENDED", "RESTRICTED"]).optional(),
-  verificationStatus: z
-    .enum(["UNVERIFIED", "EMAIL_VERIFIED", "KYC_PENDING", "KYC_VERIFIED", "KYC_REJECTED"])
-    .optional(),
+  verificationStatus: z.enum(["UNVERIFIED", "EMAIL_VERIFIED"]).optional(),
   restrictionsNote: z.string().trim().max(500).optional().nullable(),
-  kycRecordId: z.string().cuid().optional(),
-  kycReviewNote: z.string().trim().max(500).optional(),
 });
 
 export const platformSettingsSchema = z.object({

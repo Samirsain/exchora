@@ -6,7 +6,6 @@ import {
   changePasswordSchema,
   profileUpdateSchema,
 } from "@/lib/validations/schemas";
-import { notifyAllAdmins } from "@/lib/notifications/service";
 import {
   handleApiError,
   jsonError,
@@ -20,7 +19,7 @@ export async function GET() {
     requireDatabaseOrThrow();
     const session = await requireAuth();
 
-    const [user, kycRecords, sessions] = await Promise.all([
+    const [user, sessions] = await Promise.all([
       prisma.user.findUnique({
         where: { id: session.id },
         select: {
@@ -37,19 +36,6 @@ export async function GET() {
           createdAt: true,
         },
       }),
-      prisma.kycRecord.findMany({
-        where: { userId: session.id },
-        orderBy: { submittedAt: "desc" },
-        select: {
-          id: true,
-          documentType: true,
-          documentNumberLast4: true,
-          status: true,
-          reviewNote: true,
-          submittedAt: true,
-          reviewedAt: true,
-        },
-      }),
       prisma.userSession.findMany({
         where: { userId: session.id, revokedAt: null, expiresAt: { gt: new Date() } },
         orderBy: { createdAt: "desc" },
@@ -64,7 +50,7 @@ export async function GET() {
       }),
     ]);
 
-    return jsonOk({ user, kycRecords, sessions });
+    return jsonOk({ user, sessions });
   } catch (err) {
     return handleApiError(err);
   }
@@ -116,39 +102,6 @@ export async function POST(request: Request) {
         data: { passwordHash: nextHash },
       });
       return jsonOk({ updated: true });
-    }
-
-    if (body.action === "submit_kyc") {
-      const kycSchema = z.object({
-        documentType: z.string().trim().min(2).max(60),
-        documentNumberLast4: z.string().trim().regex(/^[A-Za-z0-9]{4}$/, "Enter last 4 characters."),
-        documentStoragePath: z.string().trim().min(5).max(500),
-      });
-      const input = kycSchema.parse(body);
-
-      const kyc = await prisma.$transaction(async (tx) => {
-        const rec = await tx.kycRecord.create({
-          data: {
-            userId: session.id,
-            documentType: input.documentType,
-            documentNumberLast4: input.documentNumberLast4.toUpperCase(),
-            documentStoragePath: input.documentStoragePath,
-            status: "KYC_PENDING",
-          },
-        });
-        await tx.user.update({
-          where: { id: session.id },
-          data: { verificationStatus: "KYC_PENDING" },
-        });
-        return rec;
-      });
-
-      await notifyAllAdmins({
-        title: "New KYC Verification Submission",
-        message: `${session.name} (${session.email}) submitted ${input.documentType} verification.`,
-      });
-
-      return jsonOk({ kyc }, 201);
     }
 
     if (body.action === "revoke_session") {

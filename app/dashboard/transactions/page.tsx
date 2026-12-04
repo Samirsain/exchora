@@ -49,57 +49,91 @@ async function MyRequestsTable() {
             No exchange requests submitted yet.
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead>
-                <tr className="border-b border-[#E5EBEF] text-xs uppercase text-[#718096]">
-                  <th className="py-3 pr-4 font-semibold">Request ID</th>
-                  <th className="py-3 pr-4 font-semibold">USD Amount</th>
-                  <th className="py-3 pr-4 font-semibold">Exchange Rate</th>
-                  <th className="py-3 pr-4 font-semibold">INR Amount</th>
-                  <th className="py-3 pr-4 font-semibold">Service Fee</th>
-                  <th className="py-3 pr-4 font-semibold">Status</th>
-                  <th className="py-3 pr-4 font-semibold">Created At</th>
-                  <th className="py-3 text-right font-semibold">Action</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#E5EBEF]">
-                {requests.map((req) => (
-                  <tr key={req.id} className="hover:bg-[#F7F9FA]/80">
-                    <td className="py-3.5 pr-4 font-mono text-xs font-bold text-[#123B50]">
+          <>
+            <div className="space-y-3 md:hidden">
+              {requests.map((req) => (
+                <Link
+                  key={req.id}
+                  href={`/dashboard/transactions/${req.id}`}
+                  className="block rounded-xl border border-[#E5EBEF] bg-[#F7F9FA] p-4 transition-colors hover:border-[#18A999]/50"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono text-xs font-bold text-[#123B50]">
                       {req.referenceCode}
-                    </td>
-                    <td className="py-3.5 pr-4 font-semibold tabular-nums">
+                    </span>
+                    <RequestStatusBadge status={req.status} />
+                  </div>
+                  <div className="mt-3 flex items-baseline justify-between gap-2 tabular-nums">
+                    <span className="text-sm font-semibold text-[#172B3A]">
                       {formatUsd(req.usdAmount.toString())}
-                    </td>
-                    <td className="py-3.5 pr-4 tabular-nums text-[#718096]">
-                      ₹{Number(req.exchangeRate).toFixed(4)}
-                    </td>
-                    <td className="py-3.5 pr-4 font-bold text-[#123B50] tabular-nums">
+                    </span>
+                    <span className="text-base font-extrabold text-[#123B50]">
                       {formatInr(req.netInr.toString())}
-                    </td>
-                    <td className="py-3.5 pr-4 tabular-nums text-[#718096]">
-                      {formatInr(req.serviceFee.toString())}
-                    </td>
-                    <td className="py-3.5 pr-4">
-                      <RequestStatusBadge status={req.status} />
-                    </td>
-                    <td className="py-3.5 pr-4 text-xs text-[#718096]">
-                      {formatDateTime(req.createdAt)}
-                    </td>
-                    <td className="py-3.5 text-right">
-                      <Link
-                        href={`/dashboard/transactions/${req.id}`}
-                        className="text-xs font-semibold text-[#18A999] hover:underline"
-                      >
-                        View details →
-                      </Link>
-                    </td>
+                    </span>
+                  </div>
+                  <div className="mt-1.5 flex items-center justify-between text-xs text-[#718096] tabular-nums">
+                    <span>Rate ₹{Number(req.exchangeRate).toFixed(2)} • Fee {formatInr(req.serviceFee.toString())}</span>
+                  </div>
+                  <div className="mt-2.5 flex items-center justify-between border-t border-[#E5EBEF] pt-2 text-xs text-[#718096]">
+                    <span>{formatDateTime(req.createdAt)}</span>
+                    <span className="font-semibold text-[#18A999]">View details →</span>
+                  </div>
+                </Link>
+              ))}
+            </div>
+
+            <div className="hidden overflow-x-auto md:block">
+              <table className="w-full text-left text-sm">
+                <thead>
+                  <tr className="border-b border-[#E5EBEF] text-xs uppercase text-[#718096]">
+                    <th className="py-3 pr-4 font-semibold">Request ID</th>
+                    <th className="py-3 pr-4 font-semibold">USD Amount</th>
+                    <th className="py-3 pr-4 font-semibold">Exchange Rate</th>
+                    <th className="py-3 pr-4 font-semibold">INR Amount</th>
+                    <th className="py-3 pr-4 font-semibold">Service Fee</th>
+                    <th className="py-3 pr-4 font-semibold">Status</th>
+                    <th className="py-3 pr-4 font-semibold">Created At</th>
+                    <th className="py-3 text-right font-semibold">Action</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody className="divide-y divide-[#E5EBEF]">
+                  {requests.map((req) => (
+                    <tr key={req.id} className="hover:bg-[#F7F9FA]/80">
+                      <td className="py-3.5 pr-4 font-mono text-xs font-bold text-[#123B50]">
+                        {req.referenceCode}
+                      </td>
+                      <td className="py-3.5 pr-4 font-semibold tabular-nums">
+                        {formatUsd(req.usdAmount.toString())}
+                      </td>
+                      <td className="py-3.5 pr-4 tabular-nums text-[#718096]">
+                        ₹{Number(req.exchangeRate).toFixed(4)}
+                      </td>
+                      <td className="py-3.5 pr-4 font-bold text-[#123B50] tabular-nums">
+                        {formatInr(req.netInr.toString())}
+                      </td>
+                      <td className="py-3.5 pr-4 tabular-nums text-[#718096]">
+                        {formatInr(req.serviceFee.toString())}
+                      </td>
+                      <td className="py-3.5 pr-4">
+                        <RequestStatusBadge status={req.status} />
+                      </td>
+                      <td className="py-3.5 pr-4 text-xs text-[#718096]">
+                        {formatDateTime(req.createdAt)}
+                      </td>
+                      <td className="py-3.5 text-right">
+                        <Link
+                          href={`/dashboard/transactions/${req.id}`}
+                          className="text-xs font-semibold text-[#18A999] hover:underline"
+                        >
+                          View details →
+                        </Link>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
       </CardContent>
     </Card>

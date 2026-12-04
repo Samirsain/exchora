@@ -25,7 +25,7 @@ export function SiteFooter() {
               <span>
                 Compliance Notice: Cross-border currency collection and INR payouts are
                 executed strictly through authorized financial institutions and regulated
-                settlement partners under applicable FEMA, RBI, KYC, and AML frameworks.
+                settlement partners under applicable FEMA, RBI, and AML frameworks.
               </span>
             </div>
           </div>

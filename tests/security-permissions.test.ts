@@ -3,7 +3,12 @@ import * as OTPAuth from "otpauth";
 import { canCustomerCancel, canTransitionStatus } from "@/lib/auth/permissions";
 import { encryptSensitive, decryptSensitive, maskAccountNumber } from "@/lib/security/crypto";
 import { generateTotpSetup, verifyTotpCode } from "@/lib/auth/totp";
-import { createExchangeRequestSchema, loginSchema, registerSchema } from "@/lib/validations/schemas";
+import {
+  beneficiarySchema,
+  createExchangeRequestSchema,
+  loginSchema,
+  registerSchema,
+} from "@/lib/validations/schemas";
 
 describe("Permissions, Crypto, 2FA, and Validation", () => {
   it("enforces valid request lifecycle transitions", () => {
@@ -83,8 +88,23 @@ describe("Permissions, Crypto, 2FA, and Validation", () => {
       loginSchema.safeParse({ email: "adminexchora", password: "exchora@0001" }).success
     ).toBe(true);
     expect(
-      loginSchema.safeParse({ email: "customer@exchora.com", password: "secret" }).success
+      loginSchema.safeParse({ email: "user@example.com", password: "secret" }).success
     ).toBe(true);
+  });
+
+  it("normalizes spaces and hyphens in mobile-entered beneficiary account numbers", () => {
+    const parsed = beneficiarySchema.safeParse({
+      accountHolderName: "Rohan Deshmukh",
+      bankName: "HDFC Bank",
+      accountNumber: "5010 0492 8174 19",
+      ifscCode: "hdfc0001234",
+      upiId: "",
+    });
+    expect(parsed.success).toBe(true);
+    if (parsed.success) {
+      expect(parsed.data.accountNumber).toBe("50100492817419");
+      expect(parsed.data.ifscCode).toBe("HDFC0001234");
+    }
   });
 });
 

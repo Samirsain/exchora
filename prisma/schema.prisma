@@ -16,9 +16,6 @@ enum Role {
 enum VerificationStatus {
   UNVERIFIED
   EMAIL_VERIFIED
-  KYC_PENDING
-  KYC_VERIFIED
-  KYC_REJECTED
 }
 
 enum AccountStatus {
@@ -111,8 +108,6 @@ model User {
   sessions                UserSession[]
   emailVerificationTokens EmailVerificationToken[]
   passwordResetTokens     PasswordResetToken[]
-  kycRecords              KycRecord[]              @relation("UserKyc")
-  kycReviews              KycRecord[]              @relation("AdminKycReviewer")
   beneficiaries           Beneficiary[]
   exchangeRequests        ExchangeRequest[]
   exchangeRatesCreated    ExchangeRate[]
@@ -166,24 +161,6 @@ model PasswordResetToken {
   createdAt DateTime  @default(now())
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-}
-
-model KycRecord {
-  id                  String             @id @default(cuid())
-  userId              String
-  documentType        String
-  documentNumberLast4 String
-  documentStoragePath String
-  status              VerificationStatus @default(KYC_PENDING)
-  reviewerId          String?
-  reviewNote          String?
-  submittedAt         DateTime           @default(now())
-  reviewedAt          DateTime?
-
-  user     User  @relation("UserKyc", fields: [userId], references: [id], onDelete: Cascade)
-  reviewer User? @relation("AdminKycReviewer", fields: [reviewerId], references: [id], onDelete: SetNull)
-
-  @@index([userId, status])
 }
 
 model Beneficiary {

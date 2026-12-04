@@ -12,12 +12,12 @@ export default function PrivacyPage() {
         <CardContent className="space-y-4 p-8 text-sm leading-relaxed text-[#172B3A]">
           <p>
             Exchora collects account registration details, beneficiary bank records,
-            KYC verification documents, and transaction proof strictly for operating and
+            and transaction confirmation proof strictly for operating and
             auditing USD-to-INR exchange requests.
           </p>
           <p>
-            <strong>Private Document Storage:</strong> Payment confirmation proofs and
-            KYC documents are stored in private, access-controlled storage buckets and
+            <strong>Private Document Storage:</strong> Uploaded payment confirmation
+            proofs are stored in private, access-controlled storage buckets and
             accessible only via time-limited authorized URLs to the document owner and
             authorized compliance administrators.
           </p>

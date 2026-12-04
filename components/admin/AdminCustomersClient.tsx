@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Search, ShieldAlert, ExternalLink, UserCheck, UserX } from "lucide-react";
+import { Search, ShieldAlert, UserCheck, UserX } from "lucide-react";
 import { GenericStatusBadge, RequestStatusBadge } from "@/components/ui/status-badge";
 import { formatDateTime, formatInr, formatUsd } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -15,19 +15,10 @@ interface CustomerRow {
   name: string;
   email: string;
   phone: string | null;
-  verificationStatus: string;
   accountStatus: string;
   restrictionsNote: string | null;
   createdAt: string;
   requestCount: number;
-  kycRecords: Array<{
-    id: string;
-    documentType: string;
-    documentNumberLast4: string;
-    documentSignedUrl: string | null;
-    status: string;
-    submittedAt: string;
-  }>;
   recentRequests: Array<{
     id: string;
     referenceCode: string;
@@ -78,10 +69,10 @@ export function AdminCustomersClient({ customers }: { customers: CustomerRow[] }
     <div className="space-y-6">
       <div>
         <h1 className="font-[family-name:var(--font-jakarta)] text-2xl font-bold text-[#123B50]">
-          Customer &amp; KYC Management
+          Customer Management
         </h1>
         <p className="text-sm text-[#718096]">
-          Search customer accounts, review KYC submissions, and enforce account
+          Search customer accounts, inspect exchange history, and manage account
           restrictions or suspensions.
         </p>
       </div>
@@ -107,48 +98,72 @@ export function AdminCustomersClient({ customers }: { customers: CustomerRow[] }
       </Card>
 
       <Card>
-        <CardContent className="overflow-x-auto p-6">
-          <table className="w-full text-left text-sm">
-            <thead>
-              <tr className="border-b border-[#E5EBEF] text-xs uppercase text-[#718096]">
-                <th className="py-3 pr-4">Customer</th>
-                <th className="py-3 pr-4">Phone</th>
-                <th className="py-3 pr-4">Verification</th>
-                <th className="py-3 pr-4">Account Status</th>
-                <th className="py-3 pr-4">Requests</th>
-                <th className="py-3 pr-4">Registered</th>
-                <th className="py-3 text-right">Action</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#E5EBEF]">
-              {filtered.map((c) => (
-                <tr key={c.id} className="hover:bg-[#F7F9FA]/70">
-                  <td className="py-3.5 pr-4">
-                    <p className="font-bold text-[#123B50]">{c.name}</p>
+        <CardContent className="p-4 sm:p-6">
+          <div className="space-y-3 md:hidden">
+            {filtered.map((c) => (
+              <div
+                key={c.id}
+                className="rounded-xl border border-[#E5EBEF] bg-[#F7F9FA] p-4 space-y-2.5"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <p className="font-bold text-sm text-[#123B50]">{c.name}</p>
                     <p className="text-xs text-[#718096]">{c.email}</p>
-                  </td>
-                  <td className="py-3.5 pr-4 text-xs text-[#718096]">{c.phone || "—"}</td>
-                  <td className="py-3.5 pr-4">
-                    <GenericStatusBadge status={c.verificationStatus} />
-                  </td>
-                  <td className="py-3.5 pr-4">
-                    <GenericStatusBadge status={c.accountStatus} />
-                  </td>
-                  <td className="py-3.5 pr-4 font-semibold tabular-nums">
-                    {c.requestCount}
-                  </td>
-                  <td className="py-3.5 pr-4 text-xs text-[#718096]">
-                    {formatDateTime(c.createdAt)}
-                  </td>
-                  <td className="py-3.5 text-right">
-                    <Button size="sm" variant="outline" onClick={() => setSelected(c)}>
-                      Inspect
-                    </Button>
-                  </td>
+                  </div>
+                  <GenericStatusBadge status={c.accountStatus} />
+                </div>
+                <div className="flex items-center justify-between text-xs text-[#718096]">
+                  <span>{c.phone || "No phone"}</span>
+                  <span className="font-semibold text-[#123B50] tabular-nums">
+                    {c.requestCount} requests
+                  </span>
+                </div>
+                <Button size="sm" variant="outline" className="w-full" onClick={() => setSelected(c)}>
+                  Inspect Customer
+                </Button>
+              </div>
+            ))}
+          </div>
+
+          <div className="hidden overflow-x-auto md:block">
+            <table className="w-full text-left text-sm">
+              <thead>
+                <tr className="border-b border-[#E5EBEF] text-xs uppercase text-[#718096]">
+                  <th className="py-3 pr-4">Customer</th>
+                  <th className="py-3 pr-4">Phone</th>
+                  <th className="py-3 pr-4">Account Status</th>
+                  <th className="py-3 pr-4">Requests</th>
+                  <th className="py-3 pr-4">Registered</th>
+                  <th className="py-3 text-right">Action</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody className="divide-y divide-[#E5EBEF]">
+                {filtered.map((c) => (
+                  <tr key={c.id} className="hover:bg-[#F7F9FA]/70">
+                    <td className="py-3.5 pr-4">
+                      <p className="font-bold text-[#123B50]">{c.name}</p>
+                      <p className="text-xs text-[#718096]">{c.email}</p>
+                    </td>
+                    <td className="py-3.5 pr-4 text-xs text-[#718096]">{c.phone || "—"}</td>
+                    <td className="py-3.5 pr-4">
+                      <GenericStatusBadge status={c.accountStatus} />
+                    </td>
+                    <td className="py-3.5 pr-4 font-semibold tabular-nums">
+                      {c.requestCount}
+                    </td>
+                    <td className="py-3.5 pr-4 text-xs text-[#718096]">
+                      {formatDateTime(c.createdAt)}
+                    </td>
+                    <td className="py-3.5 text-right">
+                      <Button size="sm" variant="outline" onClick={() => setSelected(c)}>
+                        Inspect
+                      </Button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </CardContent>
       </Card>
 
@@ -206,7 +221,7 @@ export function AdminCustomersClient({ customers }: { customers: CustomerRow[] }
                   onClick={() =>
                     updateCustomer(selected.id, {
                       accountStatus: "RESTRICTED",
-                      restrictionsNote: "Restricted pending enhanced KYC review",
+                      restrictionsNote: "Restricted by compliance administration",
                     })
                   }
                 >
@@ -214,70 +229,11 @@ export function AdminCustomersClient({ customers }: { customers: CustomerRow[] }
                   Restrict Account
                 </Button>
               </div>
-
-              <div className="space-y-2">
-                <p className="text-xs font-bold uppercase text-[#718096]">
-                  Restricted KYC Documents
-                </p>
-                {selected.kycRecords.length === 0 ? (
-                  <p className="text-xs text-[#718096]">No KYC documents submitted.</p>
-                ) : (
-                  selected.kycRecords.map((k) => (
-                    <div
-                      key={k.id}
-                      className="space-y-2 rounded-xl border border-[#E5EBEF] bg-[#F7F9FA] p-3 text-xs"
-                    >
-                      <div className="flex items-center justify-between">
-                        <span className="font-bold text-[#123B50]">
-                          {k.documentType} (••••{k.documentNumberLast4})
-                        </span>
-                        <GenericStatusBadge status={k.status} />
-                      </div>
-                      <div className="flex flex-wrap gap-2">
-                        {k.documentSignedUrl && (
-                          <a
-                            href={k.documentSignedUrl}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="inline-flex items-center gap-1 font-semibold text-[#18A999] hover:underline"
-                          >
-                            View Encrypted Document
-                            <ExternalLink className="h-3 w-3" />
-                          </a>
-                        )}
-                        <Button
-                          size="sm"
-                          variant="accent"
-                          disabled={busy}
-                          onClick={() =>
-                            updateCustomer(selected.id, {
-                              verificationStatus: "KYC_VERIFIED",
-                              kycRecordId: k.id,
-                              kycReviewNote: "KYC verified by admin",
-                            })
-                          }
-                        >
-                          Approve KYC
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          disabled={busy}
-                          onClick={() =>
-                            updateCustomer(selected.id, {
-                              verificationStatus: "KYC_REJECTED",
-                              kycRecordId: k.id,
-                              kycReviewNote: "Document unclear or mismatch",
-                            })
-                          }
-                        >
-                          Reject KYC
-                        </Button>
-                      </div>
-                    </div>
-                  ))
-                )}
-              </div>
+              {selected.restrictionsNote && (
+                <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
+                  Note: {selected.restrictionsNote}
+                </div>
+              )}
             </div>
 
             <div className="space-y-2">
