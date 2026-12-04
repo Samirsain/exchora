@@ -1,8 +1,11 @@
-import type { Metadata } from "next";
+import { Suspense } from "react";
+import type { Metadata, Viewport } from "next";
 import { Manrope, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { BRAND_ASSETS } from "@/lib/brand";
 import { BrandProvider } from "@/components/brand/BrandContext";
+import { AstryxRootProvider } from "@/components/brand/AstryxRootProvider";
+import { PwaInstallPrompt } from "@/components/pwa/PwaInstallPrompt";
 import { getCachedPlatformSettings } from "@/lib/db/cached";
 
 const manrope = Manrope({
@@ -17,6 +20,13 @@ const jakarta = Plus_Jakarta_Sans({
   weight: ["500", "600", "700", "800"],
 });
 
+export const viewport: Viewport = {
+  themeColor: "#123B50",
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+};
+
 export const metadata: Metadata = {
   title: {
     default: "Exchora — USD to INR Currency Exchange Platform",
@@ -24,9 +34,21 @@ export const metadata: Metadata = {
   },
   description:
     "Your Dollars. Your Rupees. Simplified. Calculate your exchange instantly, lock your conversion rate, and track verified payouts with complete transparency.",
+  applicationName: "Exchora",
+  manifest: "/manifest.webmanifest",
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"),
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: "Exchora",
+  },
   icons: {
-    icon: [{ url: BRAND_ASSETS.favicon, type: "image/svg+xml" }],
+    icon: [
+      { url: BRAND_ASSETS.favicon, type: "image/svg+xml" },
+      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
+    ],
+    apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
     shortcut: BRAND_ASSETS.favicon,
   },
   openGraph: {
@@ -62,21 +84,26 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       className={`${manrope.variable} ${jakarta.variable} h-full`}
     >
       <body className="min-h-full flex flex-col bg-[#F7F9FA] text-[#172B3A]">
-        <BrandProvider
-          config={{
-            siteName: settings.siteName,
-            tagline: settings.tagline,
-            supportEmail: settings.supportEmail,
-            supportPhone: settings.supportPhone,
-            supportHours: settings.supportHours,
-            logoUrl: settings.logoUrl,
-            logoDarkUrl: settings.logoDarkUrl,
-            logoLightUrl: settings.logoLightUrl,
-            faviconUrl: settings.faviconUrl,
-          }}
-        >
-          {children}
-        </BrandProvider>
+        <AstryxRootProvider>
+          <BrandProvider
+            config={{
+              siteName: settings.siteName,
+              tagline: settings.tagline,
+              supportEmail: settings.supportEmail,
+              supportPhone: settings.supportPhone,
+              supportHours: settings.supportHours,
+              logoUrl: settings.logoUrl,
+              logoDarkUrl: settings.logoDarkUrl,
+              logoLightUrl: settings.logoLightUrl,
+              faviconUrl: settings.faviconUrl,
+            }}
+          >
+            {children}
+            <Suspense fallback={null}>
+              <PwaInstallPrompt />
+            </Suspense>
+          </BrandProvider>
+        </AstryxRootProvider>
       </body>
     </html>
   );

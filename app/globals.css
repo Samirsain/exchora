@@ -1,4 +1,10 @@
+@layer reset, theme, base, astryx-base, astryx-theme, components, utilities;
+
 @import "tailwindcss";
+@import "@astryxdesign/core/reset.css";
+@import "@astryxdesign/core/astryx.css";
+@import "@astryxdesign/theme-neutral/theme.css";
+@import "../themes/exchora.css";
 
 :root {
   --background: #F7F9FA;
@@ -36,11 +42,7 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Tabular numbers Next.js logo
-To get started, edit the page.tsx file.
-Looking for a starting point or more instructions? Head over to Templates or the Learning center.Next.js logo
-To get started, edit the page.tsx file.
-Looking for a starting point or more instructions? Head over to Templates or the Learning center.for financial consistency */
+/* Tabular numbers for financial consistency */
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }

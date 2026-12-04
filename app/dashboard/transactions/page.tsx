@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { prisma, isDatabaseConfigured } from "@/lib/db/prisma";
 import { getCurrentSession } from "@/lib/auth/session";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import { Button } from "@astryxdesign/core/Button";
 import { RequestStatusBadge } from "@/components/ui/status-badge";
 import { BrandLoader } from "@/components/brand/BrandLoader";
 import { formatDateTime, formatInr, formatUsd } from "@/lib/utils";
@@ -39,9 +39,12 @@ async function MyRequestsTable() {
             Complete history of your USD-to-INR submissions with locked rates and fee breakdown.
           </CardDescription>
         </div>
-        <Button asChild variant="accent" size="sm">
-          <Link href="/dashboard/exchange">New Exchange Request</Link>
-        </Button>
+        <Button
+          href="/dashboard/exchange"
+          variant="primary"
+          size="sm"
+          label="New Exchange Request"
+        />
       </CardHeader>
       <CardContent>
         {requests.length === 0 ? (

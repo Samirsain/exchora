@@ -6,7 +6,7 @@ import { ArrowRight, Clock, CheckCircle2, XCircle, Layers, TrendingUp } from "lu
 import { prisma, isDatabaseConfigured } from "@/lib/db/prisma";
 import { getCurrentSession } from "@/lib/auth/session";
 import { getActiveExchangeRate } from "@/lib/exchange/service";
-import { Button } from "@/components/ui/button";
+import { Button } from "@astryxdesign/core/Button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { RequestStatusBadge } from "@/components/ui/status-badge";
 import { BrandLoader } from "@/components/brand/BrandLoader";
@@ -71,12 +71,13 @@ async function CustomerOverviewContent() {
             Monitor your locked USD-to-INR quotes, payment verifications, and INR payouts.
           </p>
         </div>
-        <Button asChild variant="accent">
-          <Link href="/dashboard/exchange">
-            Submit Exchange Request
-            <ArrowRight className="h-4 w-4" />
-          </Link>
-        </Button>
+        <Button
+          href="/dashboard/exchange"
+          variant="primary"
+          size="md"
+          endContent={<ArrowRight className="h-4 w-4" />}
+          label="Submit Exchange Request"
+        />
       </div>
 
       {/* KPI Grid */}
@@ -130,24 +131,27 @@ async function CustomerOverviewContent() {
               )}
             </div>
           </div>
-          <Button asChild variant="outline">
-            <Link href="/dashboard/exchange">Calculate &amp; Lock Quote</Link>
-          </Button>
+          <Button
+            href="/dashboard/exchange"
+            variant="secondary"
+            size="md"
+            label="Calculate & Lock Quote"
+          />
         </CardContent>
       </Card>
 
       {/* Recent Transactions */}
       <Card>
-        <CardHeader className="flex flex-row items-center justify-between">
+        <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <CardTitle>Recent Transactions</CardTitle>
             <CardDescription>
               Each request permanently preserves the rate locked at submission.
             </CardDescription>
           </div>
-          <Button asChild variant="ghost" size="sm">
-            <Link href="/dashboard/transactions">View all</Link>
-          </Button>
+          <div className="shrink-0 self-start sm:self-center">
+            <Button href="/dashboard/transactions" variant="ghost" size="sm" label="View all" />
+          </div>
         </CardHeader>
         <CardContent>
           {recent.length === 0 ? (
@@ -155,9 +159,14 @@ async function CustomerOverviewContent() {
               <p className="text-sm text-[#718096]">
                 You haven&apos;t submitted any exchange requests yet.
               </p>
-              <Button asChild variant="accent" size="sm" className="mt-4">
-                <Link href="/dashboard/exchange">Create your first request</Link>
-              </Button>
+              <div className="mt-4 flex justify-center">
+                <Button
+                  href="/dashboard/exchange"
+                  variant="primary"
+                  size="sm"
+                  label="Create your first request"
+                />
+              </div>
             </div>
           ) : (
             <>

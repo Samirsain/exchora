@@ -11,14 +11,14 @@ import {
   UserCheck,
   Bell,
   LogOut,
-  Loader2,
   Menu,
   X,
   ShieldCheck,
   CheckCheck,
 } from "lucide-react";
+import { Button } from "@astryxdesign/core/Button";
+import { Badge } from "@astryxdesign/core/Badge";
 import { BrandLogo } from "@/components/brand/BrandLogo";
-import { Button } from "@/components/ui/button";
 import { logoutAndRedirect } from "@/lib/auth/client";
 import { cn, formatDateTime } from "@/lib/utils";
 
@@ -180,8 +180,8 @@ function NotificationBell() {
       >
         <Bell className="h-4 w-4" />
         {unreadCount > 0 && (
-          <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#18A999] px-1 text-[10px] font-bold text-white">
-            {unreadCount}
+          <span className="absolute -right-1.5 -top-1.5">
+            <Badge variant="teal" label={unreadCount} />
           </span>
         )}
       </button>
@@ -289,15 +289,14 @@ export function DashboardShell({
         <div className="border-t border-[#E5EBEF] p-4">
           {userBadge}
           <Button
-            variant="outline"
+            variant="secondary"
             size="sm"
-            className="w-full justify-start text-[#718096]"
-            disabled={loggingOut}
+            width="100%"
+            isLoading={loggingOut}
             onClick={handleLogout}
-          >
-            {loggingOut ? <Loader2 className="h-4 w-4 animate-spin" /> : <LogOut className="h-4 w-4" />}
-            {loggingOut ? "Signing out..." : "Sign Out"}
-          </Button>
+            icon={<LogOut className="h-4 w-4" />}
+            label={loggingOut ? "Signing out..." : "Sign Out"}
+          />
         </div>
       </aside>
 
@@ -347,10 +346,15 @@ export function DashboardShell({
               </nav>
               <div className="mt-4 border-t border-[#E5EBEF] pt-4">
                 {userBadge}
-                <Button variant="outline" size="lg" className="w-full" disabled={loggingOut} onClick={handleLogout}>
-                  {loggingOut ? <Loader2 className="h-4 w-4 animate-spin" /> : <LogOut className="h-4 w-4" />}
-                  {loggingOut ? "Signing out..." : "Sign Out"}
-                </Button>
+                <Button
+                  variant="secondary"
+                  size="lg"
+                  width="100%"
+                  isLoading={loggingOut}
+                  onClick={handleLogout}
+                  icon={<LogOut className="h-4 w-4" />}
+                  label={loggingOut ? "Signing out..." : "Sign Out"}
+                />
               </div>
             </motion.aside>
           </div>
@@ -378,9 +382,12 @@ export function DashboardShell({
           </div>
 
           <div className="flex items-center gap-2 sm:gap-3">
-            <Button asChild variant="accent" size="sm" className="h-9 px-3 text-xs sm:h-9 sm:px-4 sm:text-sm">
-              <Link href="/dashboard/exchange">New Exchange</Link>
-            </Button>
+            <Button
+              href="/dashboard/exchange"
+              variant="primary"
+              size="sm"
+              label="New Exchange"
+            />
 
             <Suspense fallback={<div className="h-9 w-9 rounded-lg border border-[#E5EBEF]" />}>
               <NotificationBell />

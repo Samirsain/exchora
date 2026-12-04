@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   ArrowRight,
@@ -14,7 +13,9 @@ import {
   Sparkles,
   Star,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@astryxdesign/core/Button";
+import { StatusDot } from "@astryxdesign/core/StatusDot";
+import { TabList, Tab } from "@astryxdesign/core/TabList";
 import {
   INDIAN_CORRIDOR_HIGHLIGHTS,
   INDIAN_EXCHANGE_TICKER,
@@ -93,16 +94,12 @@ export function IndianExchangeActivitySection() {
           {/* Left column: Indian Corridor Narrative + Highlights */}
           <div className="space-y-5 lg:col-span-5">
             <div className="inline-flex items-center gap-2 rounded-full border border-[#18A999]/40 bg-[#18A999]/15 px-3 py-1 text-xs font-bold text-[#5CE1D1]">
-              <motion.span
-                animate={
-                  prefersReducedMotion
-                    ? undefined
-                    : { scale: [1, 1.35, 1], opacity: [1, 0.55, 1] }
-                }
-                transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
-                className="h-2 w-2 rounded-full bg-[#5CE1D1]"
+              <StatusDot
+                variant="accent"
+                isPulsing={!prefersReducedMotion}
+                label="Verified Indian Exchange Stream"
               />
-              Verified Indian Exchange Stream
+              <span>Verified Indian Exchange Stream</span>
             </div>
 
             <h2 className="font-[family-name:var(--font-jakarta)] text-2xl font-extrabold leading-tight tracking-tight text-white sm:text-3xl">
@@ -323,7 +320,7 @@ export function IndianTestimonialsSection() {
   return (
     <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
       <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-        <div className="max-w-2xl">
+        <div className="max-w-2xl lg:max-w-md xl:max-w-lg">
           <p className="text-xs font-bold uppercase tracking-widest text-[#18A999]">
             Indian Customer Testimonials
           </p>
@@ -337,35 +334,31 @@ export function IndianTestimonialsSection() {
         </div>
 
         {/* Category Filter Tabs */}
-        <div className="flex flex-wrap gap-2 rounded-2xl border border-[#E5EBEF] bg-white p-1.5 shadow-sm">
-          {TESTIMONIAL_CATEGORIES.map((category) => {
-            const active = selectedCategory === category.key;
-            return (
-              <button
+        <div className="max-w-full shrink-0 overflow-x-auto rounded-2xl border border-[#E5EBEF] bg-white px-2 py-1 shadow-sm">
+          <TabList
+            role="tablist"
+            value={selectedCategory}
+            onChange={(val) => setSelectedCategory(val as TestimonialCategory)}
+            size="md"
+            overflow="auto"
+          >
+            {TESTIMONIAL_CATEGORIES.map((category) => (
+              <Tab
                 key={category.key}
-                type="button"
-                onClick={() => setSelectedCategory(category.key)}
-                className={`relative rounded-xl px-3.5 py-2 text-xs font-bold transition-colors cursor-pointer ${
-                  active ? "text-white" : "text-[#718096] hover:text-[#123B50]"
-                }`}
-              >
-                {active && (
-                  <motion.span
-                    layoutId="testimonial-category-pill"
-                    transition={{ type: "spring", stiffness: 360, damping: 28 }}
-                    className="absolute inset-0 rounded-xl bg-[#123B50]"
-                  />
-                )}
-                <span className="relative z-10">{category.label}</span>
-              </button>
-            );
-          })}
+                value={category.key}
+                panelId="indian-testimonials-panel"
+                label={category.label}
+              />
+            ))}
+          </TabList>
         </div>
       </div>
 
       {/* Testimonials Grid */}
       <AnimatePresence mode="wait">
         <motion.div
+          id="indian-testimonials-panel"
+          role="tabpanel"
           key={selectedCategory}
           initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
@@ -431,12 +424,13 @@ export function IndianTestimonialsSection() {
         <p className="text-sm text-[#718096]">
           Ready to lock today&apos;s live USD → INR rate for your Indian bank account?
         </p>
-        <Button asChild variant="accent" size="default" className="min-h-11 w-full sm:w-auto">
-          <Link href="/dashboard/exchange">
-            Exchange USD to INR
-            <ArrowRight className="h-4 w-4" />
-          </Link>
-        </Button>
+        <Button
+          href="/dashboard/exchange"
+          variant="primary"
+          size="md"
+          endContent={<ArrowRight className="h-4 w-4" />}
+          label="Exchange USD to INR"
+        />
       </div>
     </section>
   );

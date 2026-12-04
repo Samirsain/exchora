@@ -1,6 +1,7 @@
-import Link from "next/link";
 import { Suspense } from "react";
 import { ArrowRight, CheckCircle2, Lock, ShieldCheck, TrendingUp } from "lucide-react";
+import { Button } from "@astryxdesign/core/Button";
+import { StatusDot } from "@astryxdesign/core/StatusDot";
 import { getCachedActiveRate } from "@/lib/db/cached";
 import { ExchangeCalculator } from "@/components/calculator/ExchangeCalculator";
 import {
@@ -13,7 +14,6 @@ import {
   IndianExchangeActivitySection,
   IndianTestimonialsSection,
 } from "@/components/public/IndianShowcaseSection";
-import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { formatDateTime, formatUsd } from "@/lib/utils";
@@ -30,9 +30,14 @@ async function CurrentRateBanner() {
       <Card className="overflow-hidden border-[#E5EBEF] bg-white">
         <CardContent className="grid gap-6 p-5 sm:p-8 md:grid-cols-3 md:items-center md:gap-8 md:p-10">
           <div className="space-y-2">
-            <Badge variant={rate?.isServiceEnabled ? "teal" : "amber"}>
+            <span className="inline-flex items-center gap-2 rounded-full border border-[#E5EBEF] bg-[#F7F9FA] px-3 py-1 text-xs font-semibold text-[#123B50]">
+              <StatusDot
+                variant={rate?.isServiceEnabled ? "success" : "warning"}
+                isPulsing={Boolean(rate?.isServiceEnabled)}
+                label={rate?.isServiceEnabled ? "Admin-Controlled Live Rate" : "Service Paused"}
+              />
               {rate?.isServiceEnabled ? "Admin-Controlled Live Rate" : "Service Paused"}
-            </Badge>
+            </span>
             <h2 className="font-[family-name:var(--font-jakarta)] text-2xl font-bold text-[#123B50]">
               Current USD / INR Benchmark
             </h2>
@@ -104,15 +109,19 @@ export default function HomePage() {
             </p>
 
             <div className="grid grid-cols-1 gap-3 sm:flex sm:flex-wrap sm:items-center sm:gap-3.5">
-              <Button asChild variant="accent" size="lg" className="w-full min-h-12 sm:w-auto">
-                <Link href="/dashboard/exchange">
-                  Exchange Now
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
-              </Button>
-              <Button asChild variant="outline" size="lg" className="w-full min-h-11 sm:w-auto">
-                <Link href="/how-it-works">How It Works</Link>
-              </Button>
+              <Button
+                href="/dashboard/exchange"
+                variant="primary"
+                size="lg"
+                endContent={<ArrowRight className="h-4 w-4" />}
+                label="Exchange Now"
+              />
+              <Button
+                href="/how-it-works"
+                variant="secondary"
+                size="lg"
+                label="How It Works"
+              />
             </div>
 
             <div className="grid grid-cols-2 gap-3 pt-2 sm:grid-cols-3 sm:pt-4">

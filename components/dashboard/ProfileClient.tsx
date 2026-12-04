@@ -3,10 +3,14 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ShieldCheck, KeyRound, Landmark, Trash2 } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { Card } from "@astryxdesign/core/Card";
+import { Stack, HStack } from "@astryxdesign/core/Stack";
+import { Heading } from "@astryxdesign/core/Heading";
+import { Text } from "@astryxdesign/core/Text";
+import { TextInput } from "@astryxdesign/core/TextInput";
+import { Banner } from "@astryxdesign/core/Banner";
+import { Button } from "@astryxdesign/core/Button";
+import { IconButton } from "@astryxdesign/core/IconButton";
 import { GenericStatusBadge } from "@/components/ui/status-badge";
 import { formatDateTime } from "@/lib/utils";
 
@@ -100,7 +104,7 @@ export function ProfileClient({
         setVerifyToken(json.data.verificationTokenHint);
         setVerifyHint("Verification token generated for local testing.");
       } else {
-        setVerifyHint("Verification token sent to your email.");
+        setVerifyHint("Verification token sent to your notifications inbox.");
       }
     }
   }
@@ -235,86 +239,104 @@ export function ProfileClient({
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="font-[family-name:var(--font-jakarta)] text-2xl font-bold text-[#123B50]">
-          Profile, Beneficiaries &amp; Security
-        </h1>
-        <p className="text-sm text-[#718096]">
+        <Heading level={1}>Profile, Beneficiaries &amp; Security</Heading>
+        <Text color="secondary">
           Manage your profile details, encrypted INR payout accounts, and session security.
-        </p>
+        </Text>
       </div>
 
-      {statusMsg && (
-        <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 text-sm text-emerald-800">
-          {statusMsg}
-        </div>
-      )}
-      {errMsg && (
-        <div className="rounded-xl border border-red-200 bg-red-50 p-3.5 text-sm text-red-700">
-          {errMsg}
-        </div>
-      )}
+      {statusMsg && <Banner status="success" title={statusMsg} />}
+      {errMsg && <Banner status="error" title={errMsg} />}
 
       <div className="grid gap-6 lg:grid-cols-2">
         {/* Account Profile */}
-        <Card>
-          <CardHeader>
-            <div className="flex items-center justify-between">
-              <CardTitle>Personal Details</CardTitle>
+        <Card padding={6} elevation="low">
+          <Stack gap={4}>
+            <div className="flex items-center justify-between gap-2">
+              <Stack gap={0.5}>
+                <Heading level={2}>Personal Details</Heading>
+                <Text type="supporting" color="secondary">
+                  {user.emailVerifiedAt ? "Email Verified" : "Account Active — Ready for Exchanges"}
+                </Text>
+              </Stack>
               <GenericStatusBadge status={user.accountStatus} />
             </div>
-            <CardDescription>
-              {user.emailVerifiedAt ? "Email Verified" : "Account Active — Ready for Exchanges"}
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <form onSubmit={saveProfile} className="space-y-3">
-              <div className="space-y-1">
-                <Label>Full Name</Label>
-                <Input value={name} onChange={(e) => setName(e.target.value)} />
-              </div>
-              <div className="space-y-1">
-                <Label>Email Address</Label>
-                <Input value={user.email} disabled />
-              </div>
-              <div className="space-y-1">
-                <Label>Mobile Number</Label>
-                <Input value={phone} onChange={(e) => setPhone(e.target.value)} />
-              </div>
-              <Button type="submit">Save Profile</Button>
+
+            <form onSubmit={saveProfile}>
+              <Stack gap={3}>
+                <TextInput
+                  label="Full Name"
+                  htmlName="name"
+                  size="lg"
+                  value={name}
+                  onChange={setName}
+                />
+                <TextInput
+                  label="Email Address"
+                  htmlName="email"
+                  size="lg"
+                  isDisabled
+                  value={user.email}
+                />
+                <TextInput
+                  label="Mobile Number"
+                  htmlName="phone"
+                  type="tel"
+                  inputMode="tel"
+                  size="lg"
+                  value={phone}
+                  onChange={setPhone}
+                />
+                <Button type="submit" variant="primary" label="Save Profile" />
+              </Stack>
             </form>
 
             {!user.emailVerifiedAt && (
-              <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-xs space-y-2">
-                <p className="font-bold text-amber-900">Email Verification Pending</p>
-                <Button type="button" size="sm" variant="outline" onClick={requestEmailVerification}>
-                  Generate Verification Token
-                </Button>
-                {verifyHint && <p className="text-amber-800">{verifyHint}</p>}
-                <form onSubmit={confirmEmailVerification} className="flex gap-2">
-                  <Input
-                    value={verifyToken}
-                    onChange={(e) => setVerifyToken(e.target.value)}
-                    placeholder="Paste verification token"
+              <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-xs">
+                <Stack gap={2}>
+                  <Text type="label" weight="bold">
+                    Optional Email Verification
+                  </Text>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="secondary"
+                    onClick={requestEmailVerification}
+                    label="Generate Verification Token"
                   />
-                  <Button type="submit" size="sm">Verify</Button>
-                </form>
+                  {verifyHint && <Text type="supporting">{verifyHint}</Text>}
+                  <form onSubmit={confirmEmailVerification} className="flex flex-wrap gap-2">
+                    <div className="flex-1 min-w-44">
+                      <TextInput
+                        label="Verification token"
+                        isLabelHidden
+                        htmlName="verifyToken"
+                        placeholder="Paste verification token"
+                        value={verifyToken}
+                        onChange={setVerifyToken}
+                      />
+                    </div>
+                    <Button type="submit" size="sm" variant="primary" label="Verify" />
+                  </form>
+                </Stack>
               </div>
             )}
-          </CardContent>
+          </Stack>
         </Card>
 
         {/* Beneficiaries */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Landmark className="h-4 w-4 text-[#18A999]" />
-              Saved INR Beneficiaries
-            </CardTitle>
-            <CardDescription>
-              Account numbers are encrypted at rest and masked in UI listings.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
+        <Card padding={6} elevation="low">
+          <Stack gap={4}>
+            <Stack gap={0.5}>
+              <HStack gap={2} vAlign="center">
+                <Landmark className="h-4 w-4 text-[#18A999]" />
+                <Heading level={2}>Saved INR Beneficiaries</Heading>
+              </HStack>
+              <Text type="supporting" color="secondary">
+                Account numbers are encrypted at rest and masked in UI listings.
+              </Text>
+            </Stack>
+
             <div className="space-y-2">
               {beneficiaries.map((b) => (
                 <div
@@ -329,172 +351,233 @@ export function ProfileClient({
                       {b.accountHolderName} • IFSC: {b.ifscCode}
                     </p>
                   </div>
-                  <button
-                    type="button"
+                  <IconButton
+                    label="Delete beneficiary"
+                    variant="destructive"
+                    size="sm"
                     onClick={() => removeBeneficiary(b.id)}
-                    className="rounded-lg p-1.5 text-red-600 hover:bg-red-50 cursor-pointer"
-                    aria-label="Delete beneficiary"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </button>
+                    icon={<Trash2 className="h-4 w-4" />}
+                  />
                 </div>
               ))}
             </div>
 
-            <form onSubmit={addBeneficiary} className="grid gap-3 border-t border-[#E5EBEF] pt-4 sm:grid-cols-2">
-              <Input
-                required
-                placeholder="Account Holder Name"
+            <form
+              onSubmit={addBeneficiary}
+              className="grid gap-3 border-t border-[#E5EBEF] pt-4 sm:grid-cols-2"
+            >
+              <TextInput
+                label="Account Holder Name"
+                isRequired
+                size="lg"
+                placeholder="Full Name"
                 value={benHolder}
-                onChange={(e) => setBenHolder(e.target.value)}
+                onChange={setBenHolder}
               />
-              <Input
-                required
-                placeholder="Bank Name"
+              <TextInput
+                label="Bank Name"
+                isRequired
+                size="lg"
+                placeholder="HDFC Bank"
                 value={benBank}
-                onChange={(e) => setBenBank(e.target.value)}
+                onChange={setBenBank}
               />
-              <Input
-                required
+              <TextInput
+                label="Account Number"
+                isRequired
                 inputMode="numeric"
-                placeholder="Account Number"
+                size="lg"
+                placeholder="50100492817419"
                 value={benAcct}
-                onChange={(e) => setBenAcct(e.target.value)}
+                onChange={setBenAcct}
               />
-              <Input
-                required
+              <TextInput
+                label="IFSC Code"
+                isRequired
                 autoCapitalize="characters"
-                placeholder="IFSC Code (e.g. HDFC0001234)"
+                size="lg"
+                placeholder="HDFC0001234"
                 value={benIfsc}
-                onChange={(e) => setBenIfsc(e.target.value.toUpperCase())}
+                onChange={(val) => setBenIfsc(val.toUpperCase())}
               />
-              <Input
-                placeholder="UPI ID (Optional)"
+              <TextInput
+                label="UPI ID"
+                isOptional
+                size="lg"
+                placeholder="name@okhdfcbank"
                 value={benUpi}
-                onChange={(e) => setBenUpi(e.target.value)}
+                onChange={setBenUpi}
               />
-              <Button type="submit">Add Beneficiary</Button>
+              <div className="flex items-end">
+                <Button
+                  type="submit"
+                  variant="primary"
+                  size="lg"
+                  width="100%"
+                  label="Add Beneficiary"
+                />
+              </div>
             </form>
-          </CardContent>
+          </Stack>
         </Card>
 
         {/* Security & Sessions */}
-        <Card className="lg:col-span-2">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <ShieldCheck className="h-4 w-4 text-[#18A999]" />
-              Account Security &amp; 2FA
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="grid gap-8 md:grid-cols-2">
-            <div className="space-y-5">
-              <form onSubmit={changePassword} className="space-y-2.5">
-                <Label className="flex items-center gap-1.5">
-                  <KeyRound className="h-3.5 w-3.5" /> Change Password
-                </Label>
-                <Input
-                  type="password"
-                  required
-                  placeholder="Current password"
-                  value={currentPassword}
-                  onChange={(e) => setCurrentPassword(e.target.value)}
-                />
-                <Input
-                  type="password"
-                  required
-                  placeholder="New strong password"
-                  value={newPassword}
-                  onChange={(e) => setNewPassword(e.target.value)}
-                />
-                <Input
-                  type="password"
-                  required
-                  placeholder="Confirm new password"
-                  value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
-                />
-                <Button type="submit" size="sm">Update Password</Button>
-              </form>
+        <div className="lg:col-span-2">
+          <Card padding={6} elevation="low">
+            <Stack gap={5}>
+              <HStack gap={2} vAlign="center">
+                <ShieldCheck className="h-4 w-4 text-[#18A999]" />
+                <Heading level={2}>Account Security &amp; 2FA</Heading>
+              </HStack>
 
-              <div className="border-t border-[#E5EBEF] pt-4 space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="text-sm font-semibold text-[#123B50]">
-                    Two-Factor Authentication
-                  </span>
-                  <GenericStatusBadge
-                    status={user.twoFactorEnabled ? "ACTIVE" : "INACTIVE"}
-                  />
-                </div>
-                {!user.twoFactorEnabled && !qrUrl && (
-                  <Button type="button" size="sm" variant="outline" onClick={setupTotp}>
-                    Configure TOTP Authenticator
-                  </Button>
-                )}
-                {user.twoFactorEnabled && (
-                  <form onSubmit={disableTotp} className="flex gap-2">
-                    <Input
-                      required
-                      placeholder="Enter 6-digit code to disable 2FA"
-                      value={totpCode}
-                      onChange={(e) => setTotpCode(e.target.value)}
-                    />
-                    <Button type="submit" size="sm" variant="outline">
-                      Disable 2FA
-                    </Button>
+              <div className="grid gap-8 md:grid-cols-2">
+                <div className="space-y-5">
+                  <form onSubmit={changePassword}>
+                    <Stack gap={3}>
+                      <HStack gap={1.5} vAlign="center">
+                        <KeyRound className="h-3.5 w-3.5 text-[#123B50]" />
+                        <Text type="label" weight="semibold">
+                          Change Password
+                        </Text>
+                      </HStack>
+                      <TextInput
+                        label="Current password"
+                        isLabelHidden
+                        type="password"
+                        isRequired
+                        size="lg"
+                        placeholder="Current password"
+                        value={currentPassword}
+                        onChange={setCurrentPassword}
+                      />
+                      <TextInput
+                        label="New strong password"
+                        isLabelHidden
+                        type="password"
+                        isRequired
+                        size="lg"
+                        placeholder="New strong password"
+                        value={newPassword}
+                        onChange={setNewPassword}
+                      />
+                      <TextInput
+                        label="Confirm new password"
+                        isLabelHidden
+                        type="password"
+                        isRequired
+                        size="lg"
+                        placeholder="Confirm new password"
+                        value={confirmPassword}
+                        onChange={setConfirmPassword}
+                      />
+                      <Button type="submit" size="sm" variant="primary" label="Update Password" />
+                    </Stack>
                   </form>
-                )}
-                {qrUrl && (
-                  <form onSubmit={enableTotp} className="space-y-3 rounded-xl border border-[#E5EBEF] bg-[#F7F9FA] p-4">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={qrUrl} alt="TOTP QR Code" className="h-40 w-40 rounded-lg border border-[#E5EBEF]" />
-                    <Input
-                      required
-                      placeholder="Enter 6-digit code"
-                      value={totpCode}
-                      onChange={(e) => setTotpCode(e.target.value)}
-                    />
-                    <Button type="submit" size="sm" variant="accent">Verify &amp; Enable 2FA</Button>
-                  </form>
-                )}
-                {backupCodes.length > 0 && (
-                  <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs">
-                    <p className="font-bold text-amber-900">Save Backup Codes (shown once):</p>
-                    <p className="mt-1 font-mono text-amber-800">{backupCodes.join(" • ")}</p>
+
+                  <div className="space-y-3 border-t border-[#E5EBEF] pt-4">
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm font-semibold text-[#123B50]">
+                        Two-Factor Authentication
+                      </span>
+                      <GenericStatusBadge
+                        status={user.twoFactorEnabled ? "ACTIVE" : "INACTIVE"}
+                      />
+                    </div>
+                    {!user.twoFactorEnabled && !qrUrl && (
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="secondary"
+                        onClick={setupTotp}
+                        label="Configure TOTP Authenticator"
+                      />
+                    )}
+                    {user.twoFactorEnabled && (
+                      <form onSubmit={disableTotp} className="flex flex-wrap gap-2">
+                        <div className="flex-1 min-w-44">
+                          <TextInput
+                            label="2FA code"
+                            isLabelHidden
+                            inputMode="numeric"
+                            isRequired
+                            placeholder="Enter 6-digit code to disable 2FA"
+                            value={totpCode}
+                            onChange={setTotpCode}
+                          />
+                        </div>
+                        <Button type="submit" size="sm" variant="secondary" label="Disable 2FA" />
+                      </form>
+                    )}
+                    {qrUrl && (
+                      <form
+                        onSubmit={enableTotp}
+                        className="space-y-3 rounded-xl border border-[#E5EBEF] bg-[#F7F9FA] p-4"
+                      >
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={qrUrl}
+                          alt="TOTP QR Code"
+                          className="h-40 w-40 rounded-lg border border-[#E5EBEF]"
+                        />
+                        <TextInput
+                          label="Enter 6-digit code"
+                          isLabelHidden
+                          inputMode="numeric"
+                          isRequired
+                          placeholder="Enter 6-digit code"
+                          value={totpCode}
+                          onChange={setTotpCode}
+                        />
+                        <Button
+                          type="submit"
+                          size="sm"
+                          variant="primary"
+                          label="Verify & Enable 2FA"
+                        />
+                      </form>
+                    )}
+                    {backupCodes.length > 0 && (
+                      <Banner
+                        status="warning"
+                        title="Save Backup Codes (shown once):"
+                        description={backupCodes.join(" • ")}
+                      />
+                    )}
                   </div>
-                )}
+                </div>
+
+                <div className="space-y-2 border-t border-[#E5EBEF] pt-4 md:border-l md:border-t-0 md:pl-8 md:pt-0">
+                  <Text type="label" weight="semibold">
+                    Active Sessions
+                  </Text>
+                  {sessions.map((s) => (
+                    <div
+                      key={s.id}
+                      className="flex items-center justify-between rounded-lg border border-[#E5EBEF] p-2.5 text-xs"
+                    >
+                      <div className="min-w-0 pr-2">
+                        <p className="truncate font-semibold text-[#123B50]">
+                          {s.ipAddress || "Unknown IP"} • {s.rememberMe ? "Remembered" : "Standard"}
+                        </p>
+                        <p className="truncate text-[#718096]">
+                          Created {formatDateTime(s.createdAt)}
+                        </p>
+                      </div>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => revokeSession(s.id)}
+                        label="Revoke"
+                      />
+                    </div>
+                  ))}
+                </div>
               </div>
-            </div>
-
-            <div className="space-y-2 border-t border-[#E5EBEF] pt-4 md:border-t-0 md:border-l md:pt-0 md:pl-8">
-              <Label>Active Sessions</Label>
-              {sessions.map((s) => (
-                <div
-                  key={s.id}
-                  className="flex items-center justify-between rounded-lg border border-[#E5EBEF] p-2.5 text-xs"
-                >
-                  <div className="min-w-0 pr-2">
-                    <p className="truncate font-semibold text-[#123B50]">
-                      {s.ipAddress || "Unknown IP"} • {s.rememberMe ? "Remembered" : "Standard"}
-                    </p>
-                    <p className="truncate text-[#718096]">
-                      Created {formatDateTime(s.createdAt)}
-                    </p>
-                  </div>
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="ghost"
-                    onClick={() => revokeSession(s.id)}
-                  >
-                    Revoke
-                  </Button>
-                </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
+            </Stack>
+          </Card>
+        </div>
       </div>
     </div>
   );
 }
-

@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { Mail, Phone, Clock, ShieldAlert } from "lucide-react";
+import { Mail, Phone, Clock, ShieldAlert, Download } from "lucide-react";
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import { useBrand } from "@/components/brand/BrandContext";
+import { triggerInstallPromptModal } from "@/components/pwa/PwaInstallPrompt";
 
 export function SiteFooter() {
   const brand = useBrand();
@@ -59,6 +60,16 @@ export function SiteFooter() {
                 <Link href="/admin/login" className="hover:text-white transition-colors">
                   Admin Portal
                 </Link>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={triggerInstallPromptModal}
+                  className="inline-flex items-center gap-1.5 hover:text-white transition-colors cursor-pointer"
+                >
+                  <Download className="h-3.5 w-3.5 text-[#18A999]" />
+                  <span>Install App</span>
+                </button>
               </li>
             </ul>
           </div>

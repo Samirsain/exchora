@@ -4,17 +4,10 @@ import { Suspense, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
-import {
-  Menu,
-  X,
-  ArrowRight,
-  LayoutDashboard,
-  ShieldCheck,
-  LogOut,
-  Loader2,
-} from "lucide-react";
+import { ArrowRight, LayoutDashboard, ShieldCheck, LogOut, Menu, X } from "lucide-react";
+import { Button } from "@astryxdesign/core/Button";
+import { IconButton } from "@astryxdesign/core/IconButton";
 import { BrandLogo } from "@/components/brand/BrandLogo";
-import { Button } from "@/components/ui/button";
 import { logoutAndRedirect } from "@/lib/auth/client";
 import { cn } from "@/lib/utils";
 
@@ -81,87 +74,71 @@ export function SiteHeader({
         <div className="hidden items-center gap-2.5 md:flex">
           {userRole === "ADMIN" ? (
             <>
-              <Button asChild size="sm">
-                <Link href="/admin">
-                  <ShieldCheck className="h-4 w-4" />
-                  Admin Console
-                </Link>
-              </Button>
+              <Button
+                href="/admin"
+                variant="primary"
+                size="sm"
+                icon={<ShieldCheck className="h-4 w-4" />}
+                label="Admin Console"
+              />
               <Button
                 type="button"
                 variant="ghost"
                 size="sm"
-                disabled={loggingOut}
+                isLoading={loggingOut}
                 onClick={handleLogout}
-              >
-                {loggingOut ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                ) : (
-                  <LogOut className="h-4 w-4" />
-                )}
-                {loggingOut ? "Signing out..." : "Sign Out"}
-              </Button>
+                icon={<LogOut className="h-4 w-4" />}
+                label={loggingOut ? "Signing out..." : "Sign Out"}
+              />
             </>
           ) : userRole === "CUSTOMER" ? (
             <>
-              <Button asChild size="sm">
-                <Link href="/dashboard">
-                  <LayoutDashboard className="h-4 w-4" />
-                  Dashboard
-                </Link>
-              </Button>
+              <Button
+                href="/dashboard"
+                variant="primary"
+                size="sm"
+                icon={<LayoutDashboard className="h-4 w-4" />}
+                label="Dashboard"
+              />
               <Button
                 type="button"
                 variant="ghost"
                 size="sm"
-                disabled={loggingOut}
+                isLoading={loggingOut}
                 onClick={handleLogout}
-              >
-                {loggingOut ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                ) : (
-                  <LogOut className="h-4 w-4" />
-                )}
-                {loggingOut ? "Signing out..." : "Sign Out"}
-              </Button>
+                icon={<LogOut className="h-4 w-4" />}
+                label={loggingOut ? "Signing out..." : "Sign Out"}
+              />
             </>
           ) : (
             <>
-              <Button asChild variant="ghost" size="sm">
-                <Link href="/login">Login</Link>
-              </Button>
-              <Button asChild variant="accent" size="sm">
-                <Link href="/register">
-                  Get Started
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </Link>
-              </Button>
+              <Button href="/login" variant="ghost" size="sm" label="Login" />
+              <Button
+                href="/register"
+                variant="primary"
+                size="sm"
+                endContent={<ArrowRight className="h-3.5 w-3.5" />}
+                label="Get Started"
+              />
             </>
           )}
         </div>
 
         <div className="flex items-center gap-2 md:hidden">
           {userRole === "ADMIN" ? (
-            <Button asChild size="sm" className="h-9 px-3 text-xs">
-              <Link href="/admin">Admin</Link>
-            </Button>
+            <Button href="/admin" variant="primary" size="sm" label="Admin" />
           ) : userRole === "CUSTOMER" ? (
-            <Button asChild size="sm" className="h-9 px-3 text-xs">
-              <Link href="/dashboard">Dashboard</Link>
-            </Button>
+            <Button href="/dashboard" variant="primary" size="sm" label="Dashboard" />
           ) : (
-            <Button asChild variant="accent" size="sm" className="h-9 px-3 text-xs">
-              <Link href="/register">Get Started</Link>
-            </Button>
+            <Button href="/register" variant="primary" size="sm" label="Get Started" />
           )}
-          <button
-            type="button"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[#E5EBEF] text-[#172B3A]"
+          <IconButton
+            variant="secondary"
+            size="md"
+            label="Toggle navigation menu"
             onClick={() => setMobileOpen((v) => !v)}
-            aria-label="Toggle navigation menu"
-          >
-            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-          </button>
+            icon={mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          />
         </div>
       </div>
 
@@ -188,30 +165,27 @@ export function SiteHeader({
               <div className="mt-2 flex flex-col gap-2.5 border-t border-[#E5EBEF] pt-3">
                 {userRole ? (
                   <>
-                    <Button asChild size="lg" className="w-full">
-                      <Link href={userRole === "ADMIN" ? "/admin" : "/dashboard"}>
-                        Go to Dashboard
-                      </Link>
-                    </Button>
+                    <Button
+                      href={userRole === "ADMIN" ? "/admin" : "/dashboard"}
+                      variant="primary"
+                      size="lg"
+                      width="100%"
+                      label="Go to Dashboard"
+                    />
                     <Button
                       type="button"
-                      variant="outline"
+                      variant="secondary"
                       size="lg"
-                      className="w-full"
-                      disabled={loggingOut}
+                      width="100%"
+                      isLoading={loggingOut}
                       onClick={handleLogout}
-                    >
-                      {loggingOut ? "Signing out..." : "Sign Out"}
-                    </Button>
+                      label={loggingOut ? "Signing out..." : "Sign Out"}
+                    />
                   </>
                 ) : (
                   <>
-                    <Button asChild variant="outline" size="lg" className="w-full">
-                      <Link href="/login">Login</Link>
-                    </Button>
-                    <Button asChild variant="accent" size="lg" className="w-full">
-                      <Link href="/register">Get Started</Link>
-                    </Button>
+                    <Button href="/login" variant="secondary" size="lg" width="100%" label="Login" />
+                    <Button href="/register" variant="primary" size="lg" width="100%" label="Get Started" />
                   </>
                 )}
               </div>

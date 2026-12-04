@@ -1,13 +1,17 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
+import NextLink from "next/link";
+import { Eye, EyeOff } from "lucide-react";
+import { Card } from "@astryxdesign/core/Card";
+import { Stack, HStack } from "@astryxdesign/core/Stack";
+import { Heading } from "@astryxdesign/core/Heading";
+import { Text } from "@astryxdesign/core/Text";
+import { TextInput } from "@astryxdesign/core/TextInput";
+import { Banner } from "@astryxdesign/core/Banner";
+import { Button } from "@astryxdesign/core/Button";
+import { Link } from "@astryxdesign/core/Link";
 import { BrandLogo } from "@/components/brand/BrandLogo";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { PasswordInput } from "@/components/ui/password-input";
-import { Label } from "@/components/ui/label";
 
 export default function ForgotPasswordPage() {
   const [step, setStep] = useState<"request" | "reset" | "done">("request");
@@ -15,6 +19,7 @@ export default function ForgotPasswordPage() {
   const [token, setToken] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [showPasswords, setShowPasswords] = useState(false);
   const [info, setInfo] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -73,99 +78,133 @@ export default function ForgotPasswordPage() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-[#F7F9FA] px-4 py-12">
-      <Link href="/" className="mb-8">
+    <div className="flex min-h-screen flex-col items-center justify-center bg-[#F7F9FA] px-4 py-10">
+      <NextLink href="/" className="mb-7">
         <BrandLogo variant="primary" size="lg" priority />
-      </Link>
+      </NextLink>
 
-      <Card className="w-full max-w-md">
-        <CardHeader>
-          <CardTitle>Reset your password</CardTitle>
-          <CardDescription>
-            Recover access to your Exchora customer account securely.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
+      <Card width="100%" maxWidth={440} padding={6} elevation="low">
+        <Stack gap={5}>
+          <Stack gap={1.5}>
+            <Heading level={1}>Reset your password</Heading>
+            <Text color="secondary">
+              Recover access to your Exchora customer account securely.
+            </Text>
+          </Stack>
+
           {step === "request" && (
-            <form onSubmit={handleRequest} className="space-y-4">
-              <div className="space-y-1.5">
-                <Label htmlFor="fp-email">Registered Email</Label>
-                <Input
-                  id="fp-email"
+            <form onSubmit={handleRequest}>
+              <Stack gap={4}>
+                <TextInput
+                  label="Registered Email"
+                  htmlName="email"
                   type="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+                  inputMode="email"
+                  autoComplete="email"
+                  isRequired
+                  size="lg"
                   placeholder="you@example.com"
+                  value={email}
+                  onChange={setEmail}
                 />
-              </div>
-              {error && <p className="text-xs text-red-600">{error}</p>}
-              <Button type="submit" className="w-full" disabled={loading}>
-                {loading ? "Sending..." : "Send Reset Token"}
-              </Button>
+                {error && <Banner status="error" title={error} />}
+                <Button
+                  type="submit"
+                  variant="primary"
+                  size="lg"
+                  width="100%"
+                  isLoading={loading}
+                  label={loading ? "Sending..." : "Send Reset Token"}
+                />
+              </Stack>
             </form>
           )}
 
           {step === "reset" && (
-            <form onSubmit={handleReset} className="space-y-4">
-              {info && (
-                <p className="rounded-lg border border-[#18A999]/30 bg-[#18A999]/10 p-3 text-xs text-[#0F766E]">
-                  {info}
-                </p>
-              )}
-              <div className="space-y-1.5">
-                <Label htmlFor="fp-token">Reset Token</Label>
-                <Input
-                  id="fp-token"
-                  required
+            <form onSubmit={handleReset}>
+              <Stack gap={4}>
+                {info && <Banner status="info" title={info} />}
+                <TextInput
+                  label="Reset Token"
+                  htmlName="token"
+                  isRequired
+                  size="lg"
                   value={token}
-                  onChange={(e) => setToken(e.target.value)}
+                  onChange={setToken}
                 />
-              </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="fp-pass">New Password</Label>
-                <PasswordInput
-                  id="fp-pass"
-                  required
+                <HStack hAlign="end">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    label={showPasswords ? "Hide passwords" : "Show passwords"}
+                    icon={
+                      showPasswords ? (
+                        <EyeOff className="h-3.5 w-3.5" />
+                      ) : (
+                        <Eye className="h-3.5 w-3.5" />
+                      )
+                    }
+                    onClick={() => setShowPasswords((v) => !v)}
+                  />
+                </HStack>
+                <TextInput
+                  label="New Password"
+                  htmlName="password"
+                  type={showPasswords ? "text" : "password"}
+                  autoComplete="new-password"
+                  isRequired
+                  size="lg"
                   value={password}
-                  onChange={(e) => setPassword(e.target.value)}
+                  onChange={setPassword}
                 />
-              </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="fp-confirm">Confirm New Password</Label>
-                <PasswordInput
-                  id="fp-confirm"
-                  required
+                <TextInput
+                  label="Confirm New Password"
+                  htmlName="confirmPassword"
+                  type={showPasswords ? "text" : "password"}
+                  autoComplete="new-password"
+                  isRequired
+                  size="lg"
                   value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  onChange={setConfirmPassword}
                 />
-              </div>
-              {error && <p className="text-xs text-red-600">{error}</p>}
-              <Button type="submit" variant="accent" className="w-full" disabled={loading}>
-                {loading ? "Updating..." : "Set New Password"}
-              </Button>
+                {error && <Banner status="error" title={error} />}
+                <Button
+                  type="submit"
+                  variant="primary"
+                  size="lg"
+                  width="100%"
+                  isLoading={loading}
+                  label={loading ? "Updating..." : "Set New Password"}
+                />
+              </Stack>
             </form>
           )}
 
           {step === "done" && (
-            <div className="space-y-4 text-center">
-              <p className="text-sm font-medium text-emerald-700">
-                Password updated successfully. All older sessions have been revoked.
-              </p>
-              <Button asChild className="w-full">
-                <Link href="/login">Proceed to Login</Link>
-              </Button>
-            </div>
+            <Stack gap={4}>
+              <Banner
+                status="success"
+                title="Password updated successfully"
+                description="All older sessions have been revoked."
+              />
+              <Button
+                href="/login"
+                variant="primary"
+                size="lg"
+                width="100%"
+                label="Proceed to Login"
+              />
+            </Stack>
           )}
 
-          <div className="mt-5 text-center text-xs text-[#718096]">
-            <Link href="/login" className="hover:underline">
+          <Text type="supporting" justify="center" display="block">
+            <Link href="/login" color="secondary">
               Back to Sign In
             </Link>
-          </div>
-        </CardContent>
+          </Text>
+        </Stack>
       </Card>
     </div>
   );
 }
-

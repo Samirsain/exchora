@@ -12,14 +12,14 @@ import {
   Landmark,
   Settings,
   LogOut,
-  Loader2,
   Menu,
   X,
   ExternalLink,
 } from "lucide-react";
 import { BrandLogo } from "@/components/brand/BrandLogo";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
+import { IconButton } from "@astryxdesign/core/IconButton";
+import { Button } from "@astryxdesign/core/Button";
+import { Badge } from "@astryxdesign/core/Badge";
 import { logoutAndRedirect } from "@/lib/auth/client";
 import { cn } from "@/lib/utils";
 
@@ -120,9 +120,7 @@ export function AdminShell({
           <Link href="/admin">
             <BrandLogo variant="light" size="sm" priority />
           </Link>
-          <Badge className="border-white/20 bg-white/10 text-[10px] text-[#18A999]">
-            ADMIN
-          </Badge>
+          <Badge variant="teal" label="ADMIN" />
         </div>
 
         <nav className="flex-1 space-y-1 p-4" aria-label="Admin Navigation">
@@ -134,15 +132,14 @@ export function AdminShell({
         <div className="space-y-3 border-t border-white/10 p-4">
           {adminBadge}
           <Button
-            variant="outline"
+            variant="secondary"
             size="sm"
-            className="w-full justify-start border-white/20 bg-transparent text-white hover:bg-white/10 hover:text-white"
-            disabled={loggingOut}
+            width="100%"
+            isLoading={loggingOut}
             onClick={handleLogout}
-          >
-            {loggingOut ? <Loader2 className="h-4 w-4 animate-spin" /> : <LogOut className="h-4 w-4" />}
-            {loggingOut ? "Signing out..." : "Sign Out"}
-          </Button>
+            icon={<LogOut className="h-4 w-4" />}
+            label={loggingOut ? "Signing out..." : "Sign Out"}
+          />
         </div>
       </aside>
 
@@ -165,14 +162,13 @@ export function AdminShell({
             <div className="mt-4 space-y-3 border-t border-white/10 pt-4">
               {adminBadge}
               <Button
-                variant="outline"
+                variant="secondary"
                 size="lg"
-                className="w-full border-white/20 bg-transparent text-white"
-                disabled={loggingOut}
+                width="100%"
+                isLoading={loggingOut}
                 onClick={handleLogout}
-              >
-                {loggingOut ? "Signing out..." : "Sign Out"}
-              </Button>
+                label={loggingOut ? "Signing out..." : "Sign Out"}
+              />
             </div>
           </aside>
         </div>
@@ -182,14 +178,15 @@ export function AdminShell({
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-[#E5EBEF] bg-white px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={() => setOpen(true)}
-              className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[#E5EBEF] text-[#172B3A] lg:hidden"
-              aria-label="Open admin menu"
-            >
-              <Menu className="h-5 w-5" />
-            </button>
+            <div className="lg:hidden">
+              <IconButton
+                variant="secondary"
+                size="md"
+                label="Open admin menu"
+                onClick={() => setOpen(true)}
+                icon={<Menu className="h-5 w-5" />}
+              />
+            </div>
             <div className="lg:hidden">
               <BrandLogo variant="primary" size="sm" />
             </div>
@@ -199,12 +196,13 @@ export function AdminShell({
           </div>
 
           <div className="flex items-center gap-3">
-            <Button asChild variant="outline" size="sm">
-              <Link href="/">
-                Public Site
-                <ExternalLink className="h-3.5 w-3.5" />
-              </Link>
-            </Button>
+            <Button
+              href="/"
+              variant="secondary"
+              size="sm"
+              endContent={<ExternalLink className="h-3.5 w-3.5" />}
+              label="Public Site"
+            />
           </div>
         </header>
 

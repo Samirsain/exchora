@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Calculator,
@@ -15,8 +14,8 @@ import {
   HeadphonesIcon,
   ArrowRight,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@astryxdesign/core/Button";
+import { Card } from "@astryxdesign/core/Card";
 
 const STEPS = [
   {
@@ -117,8 +116,8 @@ export function HowItWorksSection() {
               viewport={{ once: true, amount: 0.2 }}
               transition={{ duration: 0.3, delay: idx * 0.06 }}
             >
-              <Card className="h-full transition-colors hover:border-[#18A999]/40">
-                <CardContent className="flex h-full flex-col justify-between p-6">
+              <Card padding={6} elevation="none">
+                <div className="flex h-full flex-col justify-between">
                   <div>
                     <div className="mb-5 flex items-center justify-between">
                       <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#E5EBEF] bg-[#F7F9FA] text-[#123B50]">
@@ -133,7 +132,7 @@ export function HowItWorksSection() {
                       {item.desc}
                     </p>
                   </div>
-                </CardContent>
+                </div>
               </Card>
             </motion.div>
           );
@@ -255,15 +254,14 @@ export function SupportCtaSection() {
           </p>
         </div>
         <div className="flex flex-wrap gap-3">
-          <Button asChild variant="outline" size="lg">
-            <Link href="/contact">Contact Support</Link>
-          </Button>
-          <Button asChild variant="accent" size="lg">
-            <Link href="/register">
-              Open Account
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-          </Button>
+          <Button href="/contact" variant="secondary" size="lg" label="Contact Support" />
+          <Button
+            href="/register"
+            variant="primary"
+            size="lg"
+            endContent={<ArrowRight className="h-4 w-4" />}
+            label="Open Account"
+          />
         </div>
       </div>
     </section>
