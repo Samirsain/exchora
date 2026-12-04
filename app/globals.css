@@ -1,0 +1,46 @@
+@import "tailwindcss";
+
+:root {
+  --background: #F7F9FA;
+  --surface: #FFFFFF;
+  --foreground: #172B3A;
+  --muted-foreground: #718096;
+  --primary: #123B50;
+  --primary-deep: #0D374F;
+  --accent: #18A999;
+  --accent-deep: #189E91;
+  --border: #E5EBEF;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-foreground: var(--foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-primary: var(--primary);
+  --color-accent: var(--accent);
+  --color-border: var(--border);
+  --font-sans: var(--font-manrope), var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-jakarta), var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-manrope), var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Tabular numbers Next.js logo
+To get started, edit the page.tsx file.
+Looking for a starting point or more instructions? Head over to Templates or the Learning center.Next.js logo
+To get started, edit the page.tsx file.
+Looking for a starting point or more instructions? Head over to Templates or the Learning center.for financial consistency */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}

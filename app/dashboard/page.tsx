@@ -1,0 +1,224 @@
+import Link from "next/link";
+import { Suspense } from "react";
+import { connection } from "next/server";
+import { redirect } from "next/navigation";
+import { ArrowRight, Clock, CheckCircle2, XCircle, Layers, TrendingUp } from "lucide-react";
+import { prisma, isDatabaseConfigured } from "@/lib/db/prisma";
+import { getCurrentSession } from "@/lib/auth/session";
+import { getActiveExchangeRate } from "@/lib/exchange/service";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { RequestStatusBadge } from "@/components/ui/status-badge";
+import { BrandLoader } from "@/components/brand/BrandLoader";
+import { formatDateTime, formatInr, formatUsd } from "@/lib/utils";
+
+async function CustomerOverviewContent() {
+  await connection();
+  if (!isDatabaseConfigured()) {
+    return (
+      <Card>
+        <CardContent className="p-8 text-sm text-[#718096]">
+          Database credentials are pending configuration. Once connected, your live
+          exchange statistics and requests will appear here.
+        </CardContent>
+      </Card>
+    );
+  }
+
+  const user = await getCurrentSession();
+  if (!user) redirect("/login");
+
+  const [requests, activeRate] = await Promise.all([
+    prisma.exchangeRequest.findMany({
+      where: { userId: user.id },
+      orderBy: { createdAt: "desc" },
+    }),
+    getActiveExchangeRate(),
+  ]);
+
+  const totalCount = requests.length;
+  const pendingCount = requests.filter((r) =>
+    [
+      "DRAFT",
+      "SUBMITTED",
+      "AWAITING_USD_PAYMENT",
+      "PAYMENT_SUBMITTED",
+      "UNDER_VERIFICATION",
+      "PAYMENT_VERIFIED",
+      "PROCESSING_INR_PAYOUT",
+      "REFUND_PENDING",
+    ].includes(r.status)
+  ).length;
+  const completedCount = requests.filter((r) => r.status === "COMPLETED").length;
+  const cancelledCount = requests.filter((r) => r.status === "CANCELLED").length;
+  const recent = requests.slice(0, 6);
+
+  const stats = [
+    { label: "Total Requests", value: totalCount, icon: Layers, tone: "text-[#123B50]" },
+    { label: "Pending Requests", value: pendingCount, icon: Clock, tone: "text-amber-600" },
+    { label: "Completed Requests", value: completedCount, icon: CheckCircle2, tone: "text-emerald-600" },
+    { label: "Cancelled Requests", value: cancelledCount, icon: XCircle, tone: "text-[#718096]" },
+  ];
+
+  return (
+    <div className="space-y-8">
+      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+        <div>
+          <h1 className="font-[family-name:var(--font-jakarta)] text-2xl font-bold text-[#123B50]">
+            Welcome back, {user.name}
+          </h1>
+          <p className="text-sm text-[#718096]">
+            Monitor your locked USD-to-INR quotes, payment verifications, and INR payouts.
+          </p>
+        </div>
+        <Button asChild variant="accent">
+          <Link href="/dashboard/exchange">
+            Submit Exchange Request
+            <ArrowRight className="h-4 w-4" />
+          </Link>
+        </Button>
+      </div>
+
+      {/* KPI Grid */}
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {stats.map((s) => {
+          const Icon = s.icon;
+          return (
+            <Card key={s.label}>
+              <CardContent className="flex items-center justify-between p-5">
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-wide text-[#718096]">
+                    {s.label}
+                  </p>
+                  <p className="mt-2 text-3xl font-extrabold text-[#123B50] tabular-nums">
+                    {s.value}
+                  </p>
+                </div>
+                <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#E5EBEF] bg-[#F7F9FA]">
+                  <Icon className={`h-5 w-5 ${s.tone}`} />
+                </div>
+              </CardContent>
+            </Card>
+          );
+        })}
+      </div>
+
+      {/* Current Rate Banner */}
+      <Card className="border-[#18A999]/30 bg-white">
+        <CardContent className="flex flex-col justify-between gap-4 p-6 sm:flex-row sm:items-center">
+          <div className="flex items-center gap-3.5">
+            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#123B50] text-white">
+              <TrendingUp className="h-6 w-6 text-[#18A999]" />
+            </div>
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wide text-[#718096]">
+                Current Live Exchange Rate
+              </p>
+              <p className="text-xl font-extrabold text-[#123B50] tabular-nums">
+                {activeRate
+                  ? `1 USD = ₹${Number(activeRate.rate).toFixed(4)} INR`
+                  : "Rate temporarily unavailable"}
+              </p>
+              {activeRate && (
+                <p className="text-xs text-[#718096]">
+                  Fee:{" "}
+                  {activeRate.feeType === "PERCENTAGE"
+                    ? `${Number(activeRate.feeValue).toFixed(2)}%`
+                    : formatInr(activeRate.feeValue)}{" "}
+                  • Limits: {formatUsd(activeRate.minAmount)} – {formatUsd(activeRate.maxAmount)}
+                </p>
+              )}
+            </div>
+          </div>
+          <Button asChild variant="outline">
+            <Link href="/dashboard/exchange">Calculate &amp; Lock Quote</Link>
+          </Button>
+        </CardContent>
+      </Card>
+
+      {/* Recent Transactions */}
+      <Card>
+        <CardHeader className="flex flex-row items-center justify-between">
+          <div>
+            <CardTitle>Recent Transactions</CardTitle>
+            <CardDescription>
+              Each request permanently preserves the rate locked at submission.
+            </CardDescription>
+          </div>
+          <Button asChild variant="ghost" size="sm">
+            <Link href="/dashboard/transactions">View all</Link>
+          </Button>
+        </CardHeader>
+        <CardContent>
+          {recent.length === 0 ? (
+            <div className="rounded-xl border border-dashed border-[#E5EBEF] p-8 text-center">
+              <p className="text-sm text-[#718096]">
+                You haven&apos;t submitted any exchange requests yet.
+              </p>
+              <Button asChild variant="accent" size="sm" className="mt-4">
+                <Link href="/dashboard/exchange">Create your first request</Link>
+              </Button>
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-sm">
+                <thead>
+                  <tr className="border-b border-[#E5EBEF] text-xs uppercase text-[#718096]">
+                    <th className="py-3 pr-4 font-semibold">Request ID</th>
+                    <th className="py-3 pr-4 font-semibold">USD</th>
+                    <th className="py-3 pr-4 font-semibold">Locked Rate</th>
+                    <th className="py-3 pr-4 font-semibold">Net INR</th>
+                    <th className="py-3 pr-4 font-semibold">Status</th>
+                    <th className="py-3 pr-4 font-semibold">Created</th>
+                    <th className="py-3 text-right font-semibold">Action</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#E5EBEF]">
+                  {recent.map((r) => (
+                    <tr key={r.id} className="hover:bg-[#F7F9FA]/70">
+                      <td className="py-3.5 pr-4 font-mono text-xs font-bold text-[#123B50]">
+                        {r.referenceCode}
+                      </td>
+                      <td className="py-3.5 pr-4 font-semibold tabular-nums">
+                        {formatUsd(r.usdAmount.toString())}
+                      </td>
+                      <td className="py-3.5 pr-4 tabular-nums text-[#718096]">
+                        ₹{Number(r.exchangeRate).toFixed(4)}
+                      </td>
+                      <td className="py-3.5 pr-4 font-bold text-[#123B50] tabular-nums">
+                        {formatInr(r.netInr.toString())}
+                      </td>
+                      <td className="py-3.5 pr-4">
+                        <RequestStatusBadge status={r.status} />
+                      </td>
+                      <td className="py-3.5 pr-4 text-xs text-[#718096]">
+                        {formatDateTime(r.createdAt)}
+                      </td>
+                      <td className="py-3.5 text-right">
+                        <Link
+                          href={`/dashboard/transactions/${r.id}`}
+                          className="text-xs font-semibold text-[#18A999] hover:underline"
+                        >
+                          View details →
+                        </Link>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
+export default function CustomerOverviewPage() {
+  return (
+    <Suspense fallback={<BrandLoader label="Loading account overview..." />}>
+      <CustomerOverviewContent />
+    </Suspense>
+  );
+}
+
