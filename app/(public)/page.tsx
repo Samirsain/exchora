@@ -9,6 +9,10 @@ import {
   SupportCtaSection,
   WhyChooseSection,
 } from "@/components/public/HomeSections";
+import {
+  IndianExchangeActivitySection,
+  IndianTestimonialsSection,
+} from "@/components/public/IndianShowcaseSection";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
@@ -143,8 +147,10 @@ export default function HomePage() {
         <CurrentRateBanner />
       </Suspense>
 
+      <IndianExchangeActivitySection />
       <HowItWorksSection />
       <WhyChooseSection />
+      <IndianTestimonialsSection />
       <FaqSection />
       <SupportCtaSection />
     </div>
