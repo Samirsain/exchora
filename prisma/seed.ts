@@ -6,7 +6,8 @@ const prisma = new PrismaClient();
 
 async function main() {
   const adminEmail = (process.env.SEED_ADMIN_EMAIL || "admin@exchora.com").toLowerCase();
-  const adminPassword = process.env.SEED_ADMIN_PASSWORD || "AdminExchora!2026";
+  const adminUsername = (process.env.SEED_ADMIN_USERNAME || "adminexchora").toLowerCase();
+  const adminPassword = process.env.SEED_ADMIN_PASSWORD || "exchora@0001";
   const customerEmail = (process.env.SEED_CUSTOMER_EMAIL || "customer@exchora.com").toLowerCase();
   const customerPassword = process.env.SEED_CUSTOMER_PASSWORD || "CustomerExchora!2026";
 
@@ -15,9 +16,12 @@ async function main() {
 
   const admin = await prisma.user.upsert({
     where: { email: adminEmail },
-    update: {},
+    update: {
+      username: adminUsername,
+    },
     create: {
       name: "Exchora Treasury Admin",
+      username: adminUsername,
       email: adminEmail,
       phone: "+18005550194",
       passwordHash: adminHash,

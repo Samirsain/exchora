@@ -3,7 +3,7 @@ import * as OTPAuth from "otpauth";
 import { canCustomerCancel, canTransitionStatus } from "@/lib/auth/permissions";
 import { encryptSensitive, decryptSensitive, maskAccountNumber } from "@/lib/security/crypto";
 import { generateTotpSetup, verifyTotpCode } from "@/lib/auth/totp";
-import { createExchangeRequestSchema, registerSchema } from "@/lib/validations/schemas";
+import { createExchangeRequestSchema, loginSchema, registerSchema } from "@/lib/validations/schemas";
 
 describe("Permissions, Crypto, 2FA, and Validation", () => {
   it("enforces valid request lifecycle transitions", () => {
@@ -73,6 +73,15 @@ describe("Permissions, Crypto, 2FA, and Validation", () => {
       termsAccepted: true,
     });
     expect(good.success).toBe(true);
+  });
+
+  it("accepts either email or user ID in loginSchema", () => {
+    expect(
+      loginSchema.safeParse({ email: "adminexchora", password: "exchora@0001" }).success
+    ).toBe(true);
+    expect(
+      loginSchema.safeParse({ email: "customer@exchora.com", password: "secret" }).success
+    ).toBe(true);
   });
 });
 

@@ -27,17 +27,19 @@ export async function POST(request: Request) {
       return jsonError("Too many login attempts. Please wait one minute.", 429, "RATE_LIMITED");
     }
 
-    const user = await prisma.user.findUnique({
-      where: { email: input.email },
+    const user = await prisma.user.findFirst({
+      where: {
+        OR: [{ email: input.email }, { username: input.email }],
+      },
     });
 
     if (!user) {
-      return jsonError("Invalid email or password.", 401, "INVALID_CREDENTIALS");
+      return jsonError("Invalid user ID/email or password.", 401, "INVALID_CREDENTIALS");
     }
 
     const validPassword = await bcrypt.compare(input.password, user.passwordHash);
     if (!validPassword) {
-      return jsonError("Invalid email or password.", 401, "INVALID_CREDENTIALS");
+      return jsonError("Invalid user ID/email or password.", 401, "INVALID_CREDENTIALS");
     }
 
     if (user.accountStatus === "SUSPENDED") {

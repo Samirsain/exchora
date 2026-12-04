@@ -77,14 +77,15 @@ export default function AdminLoginPage() {
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-1.5">
-              <Label htmlFor="admin-email">Admin Email</Label>
+              <Label htmlFor="admin-email">Admin User ID or Email</Label>
               <Input
                 id="admin-email"
-                type="email"
+                type="text"
+                autoComplete="username"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="admin@exchora.com"
+                placeholder="adminexchora"
               />
             </div>
             <div className="space-y-1.5">

@@ -29,7 +29,7 @@ export const registerSchema = z
   });
 
 export const loginSchema = z.object({
-  email: z.string().trim().toLowerCase().email("Enter a valid email address."),
+  email: z.string().trim().toLowerCase().min(3, "Enter your email or user ID.").max(120),
   password: z.string().min(1, "Password is required."),
   rememberMe: z.boolean().optional().default(false),
   totpCode: z.string().trim().optional(),
