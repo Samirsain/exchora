@@ -45,7 +45,7 @@ Exchora is a modern USD-to-INR currency exchange platform built with **Next.js (
 - `npm run lint` — Run ESLint
 - `npm test` — Run Vitest unit tests
 - `npm run db:push` — Push Prisma schema to PostgreSQL
-- `npm run db:seed` — Seed initial Admin, Customer, rates, and sample requests
+- `npm run db:seed` — Seed initial Admin account, platform settings, and baseline exchange rate
 
 ## Compliance Note
 

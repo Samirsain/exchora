@@ -111,7 +111,7 @@ export function IndianExchangeActivitySection() {
 
             <p className="text-sm leading-relaxed text-slate-300">
               From remote engineers in Bengaluru to SaaS agencies in Kochi and freelancers in
-              Mumbai—see recent sample USD-to-INR bank payouts locked at transparent rates.
+              Mumbai—see USD-to-INR bank payouts locked at transparent rates across India.
             </p>
 
             <div className="grid grid-cols-1 gap-3 pt-1 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3">
